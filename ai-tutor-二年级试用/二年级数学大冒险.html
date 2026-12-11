@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>数学大冒险 · 二年级</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  img,svg { -webkit-user-drag:none; }
+  :root {
+    --bg:#fdf6e9; --card:#ffffff; --ink:#4a3b2a; --sub:#9b8a72;
+    --green:#5cb85c; --green-dk:#3d8b3d; --blue:#5aa9e6; --orange:#f4a259;
+    --pink:#ef7b8e; --gold:#f5b841; --red:#e06c6c; --line:#eadcc3;
+  }
+  html,body { height:100%; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
+    overflow:hidden;
+  }
+  #app { height:100%; display:flex; flex-direction:column; max-width:720px; margin:0 auto; }
+
+  /* ---------- 首页地图 ---------- */
+  #home { flex:1; overflow-y:auto; padding:16px 14px 40px; }
+  .hero { text-align:center; padding:10px 0 4px; }
+  .hero h1 { font-size:28px; letter-spacing:2px; }
+  .hero .slogan { color:var(--sub); font-size:15px; margin-top:4px; }
+  .starbar {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:12px auto 4px; background:var(--card); border-radius:999px;
+    padding:8px 20px; width:max-content; box-shadow:0 2px 8px rgba(74,59,42,.08);
+    font-size:18px; font-weight:600;
+  }
+  .trail { position:relative; margin:18px 0 8px; padding:0 6px; }
+  .trail-head {
+    font-size:17px; font-weight:700; margin:20px 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .trail-head .dot { width:12px; height:12px; border-radius:50%; flex:none; }
+  .nodes { display:flex; flex-wrap:wrap; gap:12px 10px; align-items:flex-start; }
+  .node {
+    width:96px; display:flex; flex-direction:column; align-items:center; gap:5px;
+    background:none; border:none; font-family:inherit; color:inherit; cursor:pointer; padding:0;
+  }
+  .node .bubble {
+    width:66px; height:66px; border-radius:22px; display:flex; align-items:center; justify-content:center;
+    font-size:30px; background:var(--card); box-shadow:0 3px 10px rgba(74,59,42,.12);
+    border:3px solid transparent; transition:transform .15s;
+  }
+  .node:active .bubble { transform:scale(.92); }
+  .node .name { font-size:13.5px; text-align:center; line-height:1.25; color:var(--ink); }
+  .node .stars { font-size:12px; letter-spacing:1px; color:var(--gold); min-height:15px; }
+  .node.locked .bubble { filter:grayscale(1); opacity:.45; box-shadow:none; }
+  .node.locked .name { color:var(--sub); }
+  .node.done .bubble { border-color:var(--green); }
+  .node.next .bubble { border-color:var(--gold); animation:breath 1.6s ease-in-out infinite; }
+  @keyframes breath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .link { align-self:flex-start; margin-top:28px; color:#c9b998; font-size:20px; flex:none; }
+  .trail-note { color:var(--sub); font-size:13px; margin-top:6px; }
+
+  /* 家长入口 */
+  details.parent { margin-top:26px; background:var(--card); border-radius:16px; padding:0; overflow:hidden; box-shadow:0 2px 8px rgba(74,59,42,.08); }
+  details.parent summary { list-style:none; padding:13px 16px; font-size:15px; color:var(--sub); cursor:pointer; }
+  details.parent summary::-webkit-details-marker { display:none; }
+  details.parent .body { padding:0 16px 16px; font-size:14.5px; color:var(--ink); }
+  details.parent .body p { margin:6px 0; }
+  .resetbtn { margin-top:10px; background:#fdeaea; color:var(--red); border:none; border-radius:10px; padding:8px 14px; font-size:14px; font-family:inherit; }
+
+  /* ---------- 关卡视图 ---------- */
+  #level { flex:1; display:none; flex-direction:column; overflow:hidden; }
+  .top {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:12px 14px; background:var(--card); box-shadow:0 2px 6px rgba(74,59,42,.08); flex:none;
+  }
+  .top .t1 { font-weight:700; font-size:18px; }
+  .top .t2 { color:var(--sub); font-size:13px; }
+  .backbtn { background:#f4ead7; border:none; border-radius:12px; padding:9px 14px; font-size:16px; font-family:inherit; color:var(--ink); }
+  .stage { flex:1; overflow-y:auto; padding:18px 16px 30px; }
+
+  /* 学一学 */
+  .lesson-card { background:var(--card); border-radius:20px; padding:20px 18px; box-shadow:0 3px 12px rgba(74,59,42,.1); }
+  .lesson-card .tag {
+    display:inline-block; background:#e8f4e8; color:var(--green-dk); font-size:13.5px;
+    border-radius:999px; padding:3px 12px; margin-bottom:10px; font-weight:600;
+  }
+  .lesson-card h2 { font-size:21px; margin-bottom:12px; }
+  .lesson-card .say {
+    background:#fff8e8; border-radius:14px; padding:12px 14px; font-size:16.5px; margin:10px 0;
+  }
+  .lesson-card .care {
+    background:#fdeeea; border-radius:14px; padding:12px 14px; font-size:15.5px; margin-top:10px;
+  }
+  .lesson-card .care b { color:var(--red); }
+  .bigbtn {
+    display:block; width:100%; border:none; border-radius:16px; padding:15px;
+    font-size:19px; font-weight:700; font-family:inherit; color:#fff; margin-top:18px;
+    background:var(--green); box-shadow:0 4px 0 var(--green-dk); cursor:pointer;
+  }
+  .bigbtn:active { transform:translateY(2px); box-shadow:0 2px 0 var(--green-dk); }
+
+  /* 考一考 */
+  .quizhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .quizhead .prog { color:var(--sub); font-size:14.5px; }
+  .qcard { background:var(--card); border-radius:20px; padding:20px 18px; box-shadow:0 3px 12px rgba(74,59,42,.1); }
+  .qtext { font-size:20px; font-weight:600; line-height:1.6; margin-bottom:14px; }
+  .qfig { text-align:center; margin:4px 0 14px; }
+  .choices { display:flex; flex-direction:column; gap:11px; }
+  .choice {
+    border:2.5px solid var(--line); background:#fffdf7; border-radius:15px;
+    padding:13px 15px; font-size:18.5px; font-family:inherit; color:var(--ink);
+    text-align:left; cursor:pointer; transition:border-color .15s, transform .1s;
+  }
+  .choice:active { transform:scale(.98); }
+  .choice .abc {
+    display:inline-block; width:28px; height:28px; line-height:28px; text-align:center;
+    background:var(--line); border-radius:9px; margin-right:10px; font-size:15px; font-weight:700;
+  }
+  .numrow { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:6px; }
+  .numkey {
+    border:2.5px solid var(--line); background:#fffdf7; border-radius:14px; padding:14px 0;
+    font-size:22px; font-weight:700; font-family:inherit; color:var(--ink); cursor:pointer;
+  }
+  .numkey:active { background:#fff3d6; }
+  .ansline { display:flex; align-items:center; gap:10px; margin:6px 0 12px; font-size:19px; }
+  .ansbox {
+    min-width:64px; height:44px; border:2.5px dashed var(--gold); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; background:#fffdf7;
+  }
+
+  /* 追问提示 / 讲解浮层 */
+  .veil { position:fixed; inset:0; background:rgba(60,45,25,.45); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet {
+    background:var(--card); border-radius:24px 24px 0 0; padding:22px 20px 26px; width:100%;
+    max-width:720px; max-height:78vh; overflow-y:auto; animation:up .25s ease-out;
+  }
+  @keyframes up { from{transform:translateY(40px);opacity:.4} to{transform:none;opacity:1} }
+  .sheet .ribbon { font-size:17px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .sheet p { font-size:16.5px; margin:8px 0; }
+  .sheet .hint-again { background:var(--gold); color:#5a4200; }
+
+  /* 结算 */
+  .result { text-align:center; padding-top:26px; }
+  .result .emoji { font-size:64px; }
+  .result h2 { font-size:24px; margin:10px 0 6px; }
+  .result .msg { color:var(--sub); font-size:16px; }
+  .bigstars { font-size:44px; letter-spacing:6px; margin:14px 0; }
+  .bigstars .off { filter:grayscale(1); opacity:.35; }
+  .star-pop { display:inline-block; animation:pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .star-pop:nth-child(2){ animation-delay:.18s } .star-pop:nth-child(3){ animation-delay:.36s }
+  @keyframes pop { from{transform:scale(0) rotate(-30deg)} to{transform:scale(1)} }
+  .rowbtns { display:flex; gap:12px; margin-top:20px; }
+  .rowbtns .bigbtn { margin-top:0; }
+  .bigbtn.ghost { background:#f4ead7; color:var(--ink); box-shadow:0 4px 0 #d9c9a8; }
+
+  /* 烟花 */
+  #fireworks { position:fixed; inset:0; pointer-events:none; display:none; z-index:99; }
+  .fw { position:absolute; font-size:30px; animation:fw 1.4s ease-out both; }
+  @keyframes fw {
+    0% { transform:translateY(0) scale(.6); opacity:1 }
+    100% { transform:translateY(-46vh) scale(1.4); opacity:0 }
+  }
+  @media (min-width:700px){ .nodes{ gap:16px 14px } .node{ width:110px } .node .bubble{ width:74px; height:74px } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home">
+    <div class="hero">
+      <h1>🏔️ 数学大冒险</h1>
+      <div class="slogan">二年级 · 四条路 · 一关一关往上爬</div>
+      <div class="starbar">⭐ <span id="starTotal">0</span> <span style="color:var(--sub);font-weight:400">颗星星</span></div>
+    </div>
+    <div id="trails"></div>
+    <details class="parent">
+      <summary>👨‍👩‍👧 家长面板（点开）</summary>
+      <div class="body">
+        <p><b>这个页面怎么用：</b>每关先「学一学」（底层逻辑·孩子版），再「考一考」。答错不会公布答案，先给提示让孩子再想一次——两次都错才讲解。一次答对才有 3 星，≥1 星解锁下一关。</p>
+        <p><b>陪学要点：</b>孩子答错时别急着教，先问「提示卡上的话你同意吗？」；说理题（为什么……）是掌握分水岭，答对才算真懂。</p>
+        <p id="parentStatus"></p>
+        <button class="resetbtn" id="resetBtn">重置全部进度</button>
+      </div>
+    </details>
+  </div>
+
+  <div id="level">
+    <div class="top">
+      <button class="backbtn" id="backBtn">← 地图</button>
+      <div style="flex:1;text-align:center">
+        <div class="t1" id="lvTitle"></div>
+        <div class="t2" id="lvSub"></div>
+      </div>
+      <div style="width:64px"></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</div>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div id="fireworks"></div>
+
+<script>
+"use strict";
+/* ================= 数据：四条主线 × 13 关（ai-tutor 三步法 × 人教版二上/二下） ================= */
+const TRAILS = [
+  { key:"t1", name:"🚂 怎么算得更快", color:"var(--blue)", note:"主线最长，一环扣一环：口诀不熟，除法就会卡住哦",
+    levels:["mul0","mul1","div1","rem1","rem2","mix1","wan1"] },
+  { key:"t2", name:"📏 怎么客观地说多长多重", color:"var(--green)", note:"带上单位，比较才公平",
+    levels:["len1","wgt1"] },
+  { key:"t3", name:"🎪 图形动起来", color:"var(--orange)", note:"先认识图形，再看它们怎么动",
+    levels:["ang1","obs1","mov1"] },
+  { key:"t4", name:"🔍 有条理地数，有依据地猜", color:"var(--pink)", note:"不重不漏、说话有据",
+    levels:["dat1","pair1","riddle1"] },
+];
+
+const LEVELS = {
+/* ---------- 主线一：运算链 ---------- */
+mul0: { icon:"🎁", name:"乘法初识", trail:"t1",
+  lesson:{ tag:"底层逻辑 1", title:"乘法是「几个几」的压缩包",
+    say:"每盘 3 块饼干，放了 5 盘：3+3+3+3+3 写起来太长啦！<br>乘法给它拍了张快照：<b>3×5</b>（读作 3 乘 5），意思是「5 个 3 加起来」。",
+    care:"小心：<b>先数清楚「几个几」</b>——是「5 个 3」还是「3 个 5」，别写反了！加数不一样的（比如 3+3+3+2）不能变乘法。" },
+  quiz:[
+    { q:"每盘 4 个苹果，3 盘一共几个？先写加法算式，再选乘法算式。", type:"choice",
+      opts:["4×3","4+3","3+3+3+3+3"], ans:0,
+      hint:"想一想：每盘几个？几盘？「几个几」写成「每份个数 × 份数」。" },
+    { q:"「5 个 2」加起来是几？选乘法算式。", type:"choice", opts:["2×5","5+2","2×2×5"], ans:0,
+      hint:"5 个 2 就是 2+2+2+2+2，乘法写作 2×5。看清楚谁是「每份」，谁是「份数」。" },
+    { q:"下面哪个加法算式可以改写成乘法？", type:"choice", opts:["4+4+4+4","3+4+5","2+2+2+3"], ans:0,
+      hint:"乘法要求每份都一样多。找找哪个算式的加数全部相同？" },
+    { q:"2×7 读作「2 乘 7」，它表示几个几相加？", type:"choice", opts:["2 个 7","7 个 2","2 和 7"], ans:0,
+      hint:"乘号前面的数是「每份」，后面是「份数」：2×7 是 2 个 7（也可以想 7 个 2，得数一样）。" },
+    { q:"一束花有 6 朵，4 束一共几朵？", type:"choice", opts:["6×4=24","6+4=10","4×4=16"], ans:0,
+      hint:"每束 6 朵，4 束——「6 个 4 朵」？不对哦，是 4 个 6！算式 6×4，用口诀四六二十四。" },
+  ]},
+mul1: { icon:"🧠", name:"口诀速答", trail:"t1",
+  lesson:{ tag:"底层逻辑 1·续", title:"口诀不是咒语，是加法速查表",
+    say:"「四五二十」不是魔法，它的意思是：<b>4 个 5 加起来等于 20</b>。<br>忘口诀的时候，就从头加一遍：5、10、15、20——口诀自己就回来了。",
+    care:"小心：<b>一句口诀管 4 个算式</b>：四五二十 → 4×5、5×4、20÷5、20÷4 都用它！" },
+  quiz:[
+    { q:"3×4=?", type:"nums", ans:12, hint:"三口诀：3、6、9、12。或者想 4+4+4。" },
+    { q:"6×7=?", type:"nums", ans:42, hint:"六七四十二。忘了就把 6 加 7 次：6,12,18,24,30,36,42。" },
+    { q:"「七八五十六」这句口诀能算哪道题？", type:"choice", opts:["7×8","7+8","8-7"], ans:0,
+      hint:"口诀算的是「几个几」，7 个 8 就是 7×8。" },
+    { q:"()×5=20，括号里填几？", type:"nums", ans:4, hint:"想：5 个几是 20？数一数 5、10、15、20——数了 4 次。" },
+    { q:"9×2 和 2×9 得数一样吗？为什么？", type:"choice",
+      opts:["一样，都是 18，9 个 2 和 2 个 9 一样多","不一样，9×2 更大","不知道"], ans:0,
+      hint:"摆一摆：2 个 9 和 9 个 2，总数是不是一样多？交换位置，得数不变。" },
+  ]},
+div1: { icon:"🍬", name:"口诀求商", trail:"t1",
+  lesson:{ tag:"底层逻辑 2", title:"除法是「平均分」的记录，口诀是钥匙",
+    say:"12 颗糖平均分给 3 人，不用一颗一颗发：<b>想口诀「三几十二」？——三四十二！</b>每人 4 颗。<br>除法就是乘法的反向游戏：分东西，每人一样多才公平。",
+    care:"小心：口诀想不起来时<b>别瞎猜</b>，从口诀表里按顺序找：「三几十二？三四十——不对，是四！三四十二。」" },
+  quiz:[
+    { q:"15 颗糖平均分给 3 人，每人几颗？", type:"nums", ans:5, hint:"想口诀：三几十五？三五一十五！" },
+    { q:"18÷6=?", type:"nums", ans:3, hint:"六几十八？六三十八？不对——是六三十八吗？念念看：六一得六、六二十八、六三十八？再想想！" },
+    { q:"把 20 个球每 4 个装一袋，能装几袋？", type:"nums", ans:5, hint:"四几二十？四五二十，能装 5 袋。" },
+    { q:"「把 12 平均分成 3 份」和「12 里面有几个 3」，算式一样吗？", type:"choice",
+      opts:["一样，都是 12÷3，但意思不同","完全一样没有区别","不一样，第二个是 3÷12"], ans:0,
+      hint:"两个都是 12÷3：一个是「每份分到几个」，一个是「能分几组」。算式同，问的事不同。" },
+    { q:"每支笔 5 元，买 3 支要几元？哪个算式对？", type:"choice", opts:["5×3=15","5+3=8","15÷3"], ans:0,
+      hint:"求总数用乘法：每份 5 元，3 份——5×3。除法是把总数分出去时用的。" },
+  ]},
+rem1: { icon:"⭐", name:"圈星星·认识余数", trail:"t1",
+  lesson:{ tag:"底层逻辑 3", title:"分不完剩下的，叫余数",
+    say:"10 根小棒摆三角形（每个用 3 根）：摆了 3 个，还剩 1 根。<br>剩下的 1 根<b>不够再摆一个</b>，它叫「余数」，写作：10÷3=3（个）……1（根）。",
+    care:"小心：余数单位跟被除数一样（根/个/颗），<b>商和余数的单位常常不一样</b>！" },
+  quiz:[
+    { q:"看图：17 颗星星，2 个 2 个地圈，圈了 8 组，剩下 1 颗。算式是？", type:"choice",
+      opts:["17÷2=8……1","17÷2=9","17-2=15"], ans:0, fig:"stars17by2",
+      hint:"圈了 8 组是商，剩下 1 颗是余数：17÷2=8（组）……1（个）。" },
+    { q:"10 根小棒摆正方形（每个用 4 根），能摆几个剩几根？", type:"choice",
+      opts:["2 个剩 2 根","2 个剩 0 根","3 个剩 0 根"], ans:0,
+      hint:"二四得八，摆 2 个用 8 根；10-8=2，还剩 2 根。2 根够再摆一个吗？不够（要 4 根）。" },
+    { q:"23 个圆片，3 个 3 个地圈，结果是什么？", type:"choice",
+      opts:["圈 7 组剩 2 个","圈 7 组剩 3 个","圈 8 组剩 1 个"], ans:0,
+      hint:"三七二十一，23-21=2。剩下的 2 个还够再圈一组吗？不够（要 3 个）。" },
+    { q:"⭐ 为什么余数一定要比除数小？", type:"choice",
+      opts:["余数要是比除数大或一样大，就还能再分一组，说明没分完","规定就是这样的","余数大一点没关系"], ans:0,
+      hint:"假如 17÷2 商 7 余 3——剩下的 3 个还能再圈一组 2 个！说明商小了。分到「不够再分」为止，余数必须小于除数。" },
+    { q:"43÷7，余数最大是几？", type:"choice", opts:["6","7","5"], ans:0,
+      hint:"余数要比除数 7 小，最大只能到 6——等于 7 的话还能再分一组！" },
+  ]},
+rem2: { icon:"🚤", name:"进一与去尾", trail:"t1",
+  lesson:{ tag:"底层逻辑 3·续", title:"余数什么时候要管？",
+    say:"31 人划船，每条船最多坐 4 人：31÷4=7（条）……3（人）。<br>剩下 3 个人不能丢下！所以要<b>商+1，租 8 条</b>——这叫「进一」。<br>但 50 颗糖每袋装 6 颗：50÷6=8（袋）……2（颗），剩下的不够装一整袋，<b>只取商，装 8 袋</b>——这叫「去尾」。",
+    care:"小心：先问自己<b>「剩下的人/东西能丢吗？」</b>不能丢 → 进一（商+1）；必须装满才算 → 去尾（只取商）。" },
+  quiz:[
+    { q:"31 人划船，每船限坐 4 人，至少租几条船？", type:"nums", ans:8, hint:"31÷4=7……3，剩下 3 人也要坐船！7+1=8 条。" },
+    { q:"做一件衣服要 3 米布，7 米布最多做几件？", type:"choice", opts:["2 件","3 件","1 件"], ans:0,
+      hint:"7÷3=2……1，剩下的 1 米不够做一件。最多做 2 件——这次剩下的要「丢掉」（去尾）。" },
+    { q:"22 个气球，5 个扎一束，最多扎几束？", type:"nums", ans:4, hint:"四五二十，22÷5=4……2。剩下 2 个不够扎一束，只取商：4 束。" },
+    { q:"二（1）班 33 人春游，每辆小车坐 6 人，至少要几辆？", type:"choice", opts:["6 辆","5 辆","7 辆"], ans:0,
+      hint:"33÷6=5……3，剩下 3 人不能不去春游！5+1=6 辆（进一）。" },
+    { q:"什么时候「余数」要管（商+1），什么时候不管？", type:"choice",
+      opts:["剩下的是人/必须都带走→管；装满才算数→不管","全部都要管","全部都不管"], ans:0,
+      hint:"判断口诀：剩下的「能不能丢」。人、必需品不能丢→进一；要求整袋整盒→去尾。" },
+  ]},
+mix1: { icon:"🚦", name:"混合运算", trail:"t1",
+  lesson:{ tag:"底层逻辑 4", title:"运算有交通规则",
+    say:"一道题又有加又有乘，答案要唯一，就得守规则：<br><b>① 先乘除，后加减</b>（乘除是压缩包，先拆包）<b>② 有括号，先括号</b>（括号是插队令）<b>③ 同级运算从左往右</b>。",
+    care:"小心：<b>别从左往右一把算</b>！4+3×2 ≠ 7×2，要先算 3×2=6，再算 4+6=10。" },
+  quiz:[
+    { q:"4+3×2=?", type:"nums", ans:10, hint:"先乘后加：3×2=6，再算 4+6。" },
+    { q:"20-8÷2=?", type:"nums", ans:16, hint:"先除后减：8÷2=4，再算 20-4。" },
+    { q:"(35-23)+18 和 35-(23+18)，结果一样吗？", type:"choice",
+      opts:["不一样！括号位置不同，结果不同","一样","不确定"], ans:0,
+      hint:"算算看：35-23+18=30；35-(23+18)=35-41——括号是插队令，位置变了结果就变。" },
+    { q:"63÷(3×3)=?", type:"nums", ans:7, hint:"有括号先括号：3×3=9，再算 63÷9=7（七九六十三）。" },
+    { q:"妈妈买 3 千克苹果每千克 6 元，付给售货员 20 元，应找回几元？列综合算式：", type:"choice",
+      opts:["20-3×6","(20-3)×6","20-6×3 没有其他答案"], ans:0,
+      hint:"先算花了多少：3×6=18；再算找回：20-18=2。综合算式 20-3×6——注意先乘后减刚好符合规则！" },
+  ]},
+wan1: { icon:"🏙️", name:"万以内数", trail:"t1",
+  lesson:{ tag:"底层逻辑 5", title:"数是「打包」数出来的",
+    say:"10 个一打包成 1 个十，10 个十打包成 1 个百，10 个百打包成 1 个千。<br><b>数位就是打包层次的记录</b>：千位上是几，就有几个「一千的包」。",
+    care:"小心：<b>中间的 0 要读出来</b>：3050 读作「三千零五十」；比大小<b>先比位数</b>：999＜1000，三位数赢不了四位数！" },
+  quiz:[
+    { q:"3050 怎么读？", type:"choice", opts:["三千零五十","三千五十","三千五百"], ans:0,
+      hint:"中间的 0 也要读：三千「零」五十。末尾的 0 不读，中间的 0 要读。" },
+    { q:"999 和 1000 谁大？", type:"choice", opts:["1000","999","一样大"], ans:0,
+      hint:"先比位数：999 是三位数，1000 是四位数——位数多的大，1000 赢。" },
+    { q:"1 个千、5 个百、2 个一组成的数是？", type:"choice", opts:["1502","1520","1052"], ans:0,
+      hint:"按数位摆：千位 1、百位 5、十位 0（没有十）、个位 2 → 1502。十位空的要写 0 占位！" },
+    { q:"1000 里面有几个百？", type:"nums", ans:10, hint:"10 个百打包成 1 个千——所以是 10 个。" },
+    { q:"下面最大的数是？", type:"choice", opts:["987","1002","899"], ans:1,
+      hint:"先比位数：1002 是四位数，987 和 899 是三位数——位数多的大，选 1002！" },
+  ]},
+/* ---------- 主线二：量与度量 ---------- */
+len1: { icon:"✏️", name:"长度单位", trail:"t2",
+  lesson:{ tag:"量一量", title:"厘米和米：给长度定标准",
+    say:"「我的铅笔比你的长」只是比较；「铅笔长 18 厘米」是测量。<br><b>厘米（cm）量短的</b>：橡皮、铅笔；<b>米（m）量长的</b>：课桌、教室、身高。1 米=100 厘米。",
+    care:"小心：<b>选单位别闹笑话</b>：床长 2「米」不是 2 厘米；橡皮厚 3「厘米」不是 3 米！" },
+  quiz:[
+    { q:"一支铅笔大约有多长？", type:"choice", opts:["18 厘米","18 米","18 千克"], ans:0,
+      hint:"拿真铅笔想想：18 米比教室还长！铅笔用厘米。" },
+    { q:"1 米=(?)厘米", type:"nums", ans:100, hint:"1 米=100 厘米，米是「大包装」，1 个米=100 个厘米。" },
+    { q:"教室的门大约高几米？", type:"choice", opts:["2 米","2 厘米","20 米"], ans:0,
+      hint:"门比小朋友高一点：小朋友 1 米 3 左右，门约 2 米。2 厘米只有手指宽！" },
+    { q:"妹妹身高 98 厘米，她再长 (?) 厘米就到 1 米。", type:"nums", ans:2, hint:"1 米=100 厘米，100-98=2。" },
+    { q:"比一比：1 米的绳子和 90 厘米的丝带，谁长？", type:"choice",
+      opts:["1 米的绳子（要换成一样单位再比：100＞90）","丝带","不能比较"], ans:0,
+      hint:"单位不同先统一：1 米=100 厘米，100＞90，绳子长。比大小前先「换算成同一个单位」！" },
+  ]},
+wgt1: { icon:"⚖️", name:"克和千克", trail:"t2",
+  lesson:{ tag:"称一称", title:"克和千克：给重量定标准",
+    say:"一枚 2 分硬币约重 1 克；两袋盐约重 1 千克。<br><b>克（g）称轻的</b>：硬币、鸡蛋；<b>千克（kg）称重的</b>：书包、体重。<b>1 千克=1000 克</b>。",
+    care:"小心：经典陷阱——<b>1 千克棉花和 1 千克铁哪个重？一样重！</b>重量看数字和单位，不看材料。" },
+  quiz:[
+    { q:"一个鸡蛋大约多重？", type:"choice", opts:["50 克","50 千克","5 米"], ans:0,
+      hint:"鸡蛋很轻，用克。50 千克是一个大人的体重！" },
+    { q:"2 千克=(?)克", type:"nums", ans:2000, hint:"1 千克=1000 克，2 千克就是 2000 克。" },
+    { q:"1 千克棉花和 1 千克铁，谁重？", type:"choice",
+      opts:["一样重！都是 1 千克","铁重","棉花重"], ans:0,
+      hint:"重量只看秤上的数字：都是 1 千克，一样重。别被「棉花轻飘飘」的样子骗了。" },
+    { q:"小明体重约 25（ ），括号里填？", type:"choice", opts:["千克","克","米"], ans:0,
+      hint:"25 克只有一块糖重；小朋友体重大约 25 千克。" },
+    { q:"一袋盐 500 克，两袋盐一共几千克？", type:"choice", opts:["1 千克","1000 千克","500 克"], ans:0,
+      hint:"500+500=1000 克，1000 克=1 千克——正好是教材里那两袋盐！" },
+  ]},
+/* ---------- 主线三：图形与空间 ---------- */
+ang1: { icon:"📐", name:"角的初步认识", trail:"t3",
+  lesson:{ tag:"认一认", title:"角：一个顶点两条边",
+    say:"角有一个尖尖的<b>顶点</b>和两条直直的<b>边</b>。<br>比直角小的叫<b>锐角</b>，比直角大的叫<b>钝角</b>。三角板上那个方方的角就是直角。",
+    care:"小心：<b>角的大小看「开口」，不看边的长短</b>！边画得长，角不一定会变大。" },
+  quiz:[
+    { q:"一个角有几个顶点、几条边？", type:"choice", opts:["1 个顶点 2 条边","2 个顶点 1 条边","没有顶点"], ans:0,
+      hint:"摸一摸三角板上的角：一个尖点（顶点），两条直边。" },
+    { q:"红领巾上有几个角？", type:"choice", opts:["3 个","2 个","4 个"], ans:0,
+      hint:"拿出红领巾数数尖尖的角：1、2、3，有三个角。" },
+    { q:"比直角小的角叫什么？", type:"choice", opts:["锐角","钝角","直角"], ans:0,
+      hint:"开口比直角小=锐角（尖尖的）；比直角大=钝角（打开的扇子）。" },
+    { q:"两个角的边画得越长，角就越大。这句话对吗？", type:"choice",
+      opts:["不对！角的大小看开口，不看边的长短","对","不知道"], ans:0,
+      hint:"把角的两条边画到黑板那么长，开口没变，角的大小就没变。开口才是角的「大小」。" },
+    { q:"正方形有几个直角？", type:"nums", ans:4, hint:"数数正方形的四个角：每个都是方方的直角，一共 4 个。" },
+  ]},
+obs1: { icon:"🎁", name:"观察物体", trail:"t3",
+  lesson:{ tag:"看一看", title:"换位置，看到的不一样",
+    say:"同一个物体，<b>从前面、侧面、上面看，形状可能不同</b>。<br>长方体盒子：从前面看是长方形，从上面看也是长方形（可能不同尺寸）——正方体从哪儿看都是正方形。",
+    care:"小心：<b>想象自己站在那个位置</b>，只看那一个面，别把看到的几个面混在一起。" },
+  quiz:[
+    { q:"正方体盒子从前面、上面、侧面看，各是什么形？", type:"choice",
+      opts:["都是正方形","都是长方形","有的圆有的方"], ans:0,
+      hint:"正方体每个面都一样——正方形。教材里让你数过：一个正方体盒子上共有多少个正方形？" },
+    { q:"长方体牙膏盒从侧面看，可能是什么形？", type:"choice", opts:["长方形","圆形","三角形"], ans:0,
+      hint:"长方体的每个面都是长方形（特殊情况下有两个面是正方形）。" },
+    { q:"两个人站在一个水壶的两边，他们看到的水壶样子：", type:"choice",
+      opts:["可能不同——位置不同看到的面不同","一定相同","水壶会变"], ans:0,
+      hint:"你站正面看到壶嘴，他站侧面看到把手——换位置，看到的就不同。" },
+    { q:"从上面看一辆小汽车，看到的形状更像：", type:"choice", opts:["长方形（带车顶轮廓）","一个圆","一条线"], ans:0,
+      hint:"从上面往下看：看到车顶和车身轮廓，像长方形，不是圆也不是一条线。" },
+    { q:"要看到一个球的样子是圆的，应该：", type:"choice",
+      opts:["从哪个方向看都是圆","只有从上面看才圆","看不到"], ans:0,
+      hint:"球是特殊的：从任何方向看都是圆——所以它跟正方体不一样！" },
+  ]},
+mov1: { icon:"🦋", name:"图形的运动", trail:"t3",
+  lesson:{ tag:"动一动", title:"对称、平移、旋转",
+    say:"<b>轴对称</b>：对折后两边完全重合（蝴蝶、剪刀）<br><b>平移</b>：图形滑来滑去，方向不变（电梯上下、推拉窗）<br><b>旋转</b>：绕着一个点转圈（风车、陀螺、风扇）",
+    care:"小心：<b>平移不转头</b>！滑滑梯的人是平移，转圈的木马是旋转——看方向有没有变。" },
+  quiz:[
+    { q:"下列哪个现象是旋转？", type:"choice", opts:["风车转动","电梯上升","拉抽屉"], ans:0,
+      hint:"绕着一个点转圈的是旋转：风车、陀螺。电梯是上下平移，抽屉是前后平移。" },
+    { q:"对折后两边能完全重合的图形叫：", type:"choice", opts:["轴对称图形","平移图形","旋转图形"], ans:0,
+      hint:"对折重合=轴对称。动手试试：把蝴蝶图案对折，两边正好贴在一起。" },
+    { q:"数字「8」是轴对称图形吗？", type:"choice", opts:["是","不是","不确定"], ans:0,
+      hint:"沿中间画一条线对折——上下（或左右）能重合，是轴对称！" },
+    { q:"观光缆车沿直线上山，这是：", type:"choice", opts:["平移","旋转","对称"], ans:0,
+      hint:"直直地滑过去，方向不变——平移。要是绕圈圈才是旋转。" },
+    { q:"折纸剪出一个小人，展开后有 ( ) 个一半的图形。对折 1 次剪，展开是几个？", type:"nums", ans:2,
+      hint:"对折 1 次=2 层，剪 1 次展开得到 2 个连着的半个图形拼成的小人。" },
+  ]},
+/* ---------- 主线四：数据与推理 ---------- */
+dat1: { icon:"📊", name:"数据收集整理", trail:"t4",
+  lesson:{ tag:"数一数", title:"调查、记录、看表说话",
+    say:"想知道全班最喜欢哪种颜色？先<b>调查</b>（每人只举一次手），再<b>记录</b>成统计表，最后<b>看表回答</b>：最多的、一共几人。<br>教材里的班：红 5、黄 4、蓝 26、白 3。",
+    care:"小心：<b>每人只能选一次</b>，不然总数就对不上了！看表先看「最多/最少」，再看总数。" },
+  quiz:[
+    { q:"教材里的班：红 5、黄 4、蓝 26、白 3 人。喜欢哪种颜色的人最多？", type:"choice", opts:["蓝色","红色","白色"], ans:0,
+      hint:"比较数字：26 最大，蓝色最多。" },
+    { q:"这个班一共有多少人参加调查？", type:"nums", ans:38, hint:"5+4+26+3=38。把每种加起来就是总人数。" },
+    { q:"这个班做班牌选哪种底色最合适？", type:"choice", opts:["蓝色（喜欢的人最多）","红色","随便选"], ans:0,
+      hint:"统计的用处：选最多人喜欢的——26 人喜欢蓝，选蓝最合适。" },
+    { q:"调查时，为什么每人只能举一次手？", type:"choice",
+      opts:["举两次数据就重复了，统计就不准了","没有为什么","老师规定"], ans:0,
+      hint:"统计要「一个萝卜一个坑」：每人一票，总数才等于人数。" },
+    { q:"记录喜欢各种水果的人数，最好的记录方式是：", type:"choice",
+      opts:["用统计表，一种水果一行","全写在作文里","记在心里"], ans:0,
+      hint:"统计表一眼看出多少、好比较——这就是这个单元教你的工具。" },
+  ]},
+pair1: { icon:"👗", name:"搭配问题", trail:"t4",
+  lesson:{ tag:"排一排", title:"有序搭配，不重不漏",
+    say:"2 件上衣配 3 条裙子，有几种穿法？<b>按顺序数</b>：每件上衣分别配 3 条裙子 → 3+3=6 种。<br><b>有序思考</b>才不会漏、不会重。",
+    care:"小心：乱配容易<b>漏掉几种</b>！定个顺序：先固定上衣，配完所有裙子，再换下一件。" },
+  quiz:[
+    { q:"2 件上衣、3 条裙子，一件上衣配一条裙子，有几种搭配？", type:"choice", opts:["6 种","5 种","3 种"], ans:0,
+      hint:"第 1 件上衣配 3 种，第 2 件上衣又配 3 种：3+3=6。" },
+    { q:"用 1、2 两张数字卡能摆出几个两位数？", type:"choice", opts:["2 个（12、21）","1 个","3 个"], ans:0,
+      hint:"1 打头：12；2 打头：21。交换位置就是新的数！一共 2 个。" },
+    { q:"用 5、7、9 三个数字，任选两个摆两位数，最多摆几个？", type:"choice", opts:["6 个","3 个","4 个"], ans:0,
+      hint:"按顺序：57、59、75、79、95、97——先固定十位再换，一共 6 个。" },
+    { q:"3 个人每两人握一次手，一共握几次？", type:"choice", opts:["3 次","6 次","2 次"], ans:0,
+      hint:"甲乙、甲丙、乙丙——3 次。注意：握手不分先后，甲握乙=乙握甲，别数重！" },
+    { q:"搭配题怎样才能不漏不重？", type:"choice",
+      opts:["定好顺序，一个一个数","想到哪个算哪个","多算几遍"], ans:0,
+      hint:"「有序」是秘诀：固定一个、遍历其他，再换下一个。" },
+  ]},
+riddle1: { icon:"🧩", name:"推理闯关", trail:"t4",
+  lesson:{ tag:"猜一猜", title:"推理：线索排除，唯一答案",
+    say:"小红、小丽各拿一种玩具（熊猫、小鹿）。小红拿的不是熊猫——那小红拿<b>小鹿</b>，小丽拿<b>熊猫</b>。<br>推理就是<b>用线索排除</b>，直到只剩一个答案。",
+    care:"小心：每句话都是线索，<b>「不是」也是一种信息</b>！把排除掉的划掉，剩下的就是答案。" },
+  quiz:[
+    { q:"小红、小丽、小刚三人跳绳：小红不是最多，小刚不是最多也不是最少。谁跳得最多？", type:"choice",
+      opts:["小丽","小红","小刚"], ans:0,
+      hint:"小刚不是最多→最多的是小红或小丽；小红不是最多→最多的是小丽！" },
+    { q:"抽屉里有红、蓝两种球。小明拿的不是红球，他拿的是？", type:"choice", opts:["蓝球","红球","不知道"], ans:0,
+      hint:"两种球排除一种，剩另一种——这就是排除法。" },
+    { q:"三个盒子装糖、饼干、坚果各一种。①号不是糖也不是坚果，①号装的是？", type:"choice", opts:["饼干","糖","坚果"], ans:0,
+      hint:"三种排除两种（糖、坚果），剩饼干。" },
+    { q:"⑩号不是糖也不是坚果，那糖和坚果在⑧⑨号里。这个「排除后圈范围」的动作叫：", type:"choice",
+      opts:["推理","猜谜","运气"], ans:0,
+      hint:"用线索缩小范围直到唯一答案——这就是推理，不是瞎猜。" },
+    { q:"小明、小刚、小强三人分别喜欢足球、篮球、乒乓球。小明不喜欢足球和乒乓球，小刚不喜欢篮球。三人各喜欢什么？", type:"choice",
+      opts:["小明乒乓球、小刚足球、小强篮球","小明足球、小刚篮球、小强乒乓球","小明篮球、小刚足球、小强乒乓球"], ans:0,
+      hint:"小明排除足球乒乓球→乒乓球；小刚排除篮球→（足球被小明排除过？没有，小刚只能从剩下的挑）足球；剩下篮球归小强。" },
+  ]},
+};
+
+/* ================= 状态 ================= */
+const LS_KEY = "aitutor_g2_v1";
+let state = load();
+function load(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || { stars:{}, weak:[] }; } catch(e){ return { stars:{}, weak:[] }; } }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function starOf(k){ return state.stars[k] || 0; }
+function totalStars(){ return Object.values(state.stars).reduce((a,b)=>a+b,0); }
+function unlocked(k){
+  const st = LEVELS[k];
+  const chain = TRAILS.find(t=>t.key===st.trail).levels;
+  const i = chain.indexOf(k);
+  if (i === 0) return true;
+  return starOf(chain[i-1]) >= 1;
+}
+function nextOf(k){
+  const chain = TRAILS.find(t=>t.key===LEVELS[k].trail).levels;
+  const i = chain.indexOf(k);
+  return i < chain.length-1 ? chain[i+1] : null;
+}
+
+/* ================= 首页渲染 ================= */
+function renderHome(){
+  document.getElementById("starTotal").textContent = totalStars();
+  const root = document.getElementById("trails");
+  root.innerHTML = "";
+  for (const t of TRAILS) {
+    const sec = document.createElement("div");
+    sec.className = "trail";
+    let html = `<div class="trail-head"><span class="dot" style="background:${t.color}"></span>${t.name}</div><div class="nodes">`;
+    t.levels.forEach((k, i) => {
+      const L = LEVELS[k], s = starOf(k), un = unlocked(k);
+      const cls = !un ? "locked" : (s >= 3 ? "done" : (s >= 1 ? "" : "next"));
+      const starTxt = un ? ("★".repeat(s) + "☆".repeat(3-s)) : "";
+      html += `<button class="node ${cls}" data-k="${k}">
+        <span class="bubble">${un ? L.icon : "🔒"}</span>
+        <span class="name">${L.name}</span>
+        <span class="stars">${starTxt}</span>
+      </button>`;
+      if (i < t.levels.length-1) html += `<span class="link">➜</span>`;
+    });
+    html += `</div><div class="trail-note">${t.note}</div>`;
+    sec.innerHTML = html;
+    root.appendChild(sec);
+  }
+  root.querySelectorAll(".node").forEach(b => {
+    b.addEventListener("click", () => {
+      const k = b.dataset.k;
+      if (unlocked(k)) openLevel(k);
+      else shakeLocked(b);
+    });
+  });
+  const weak = state.weak.length;
+  document.getElementById("parentStatus").innerHTML =
+    weak ? `当前有 <b>${weak}</b> 道题答错过（重练建议：回对应关再考一次）。已获星星：<b>${totalStars()}</b>/${TRAILS.reduce((a,t)=>a+t.levels.length*3,0)}。`
+         : `还没有错题记录。已获星星：${totalStars()}。`;
+}
+function shakeLocked(el){
+  el.querySelector(".bubble").animate(
+    [{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],
+    { duration:200 });
+  beep(180, .08, "square", .04);
+}
+
+/* ================= 关卡状态机 ================= */
+let cur = null; // {key, phase, qi, answered, correctCount, needHint, locked}
+function openLevel(k){
+  const L = LEVELS[k];
+  cur = { key:k, phase:"lesson", qi:0, correctCount:0, mistakes:0 };
+  document.getElementById("home").style.display = "none";
+  const lv = document.getElementById("level");
+  lv.style.display = "flex";
+  document.getElementById("lvTitle").textContent = L.icon + " " + L.name;
+  document.getElementById("lvSub").textContent = { t1:"怎么算得更快", t2:"多长多重", t3:"图形动起来", t4:"数与猜" }[L.trail] || "";
+  showLesson();
+}
+function goHome(){
+  document.getElementById("level").style.display = "none";
+  document.getElementById("home").style.display = "block";
+  renderHome();
+}
+document.getElementById("backBtn").addEventListener("click", goHome);
+
+/* ---------- 学一学 ---------- */
+function showLesson(){
+  const L = LEVELS[cur.key];
+  const st = document.getElementById("stage");
+  st.innerHTML = `<div class="lesson-card">
+    <span class="tag">${L.lesson.tag}</span>
+    <h2>${L.lesson.title}</h2>
+    <div class="say">${L.lesson.say}</div>
+    <div class="care">${L.lesson.care}</div>
+    <button class="bigbtn" id="goQuiz">我学会了，去考一考 →</button>
+  </div>`;
+  st.scrollTop = 0;
+  document.getElementById("goQuiz").addEventListener("click", () => { cur.phase = "quiz"; showQuiz(); });
+}
+
+/* ---------- 考一考 ---------- */
+function showQuiz(){
+  const L = LEVELS[cur.key];
+  if (cur.qi >= L.quiz.length) { return finishLevel(); }
+  const Q = L.quiz[cur.qi];
+  const st = document.getElementById("stage");
+  st.innerHTML = `
+    <div class="quizhead"><span class="prog">第 ${cur.qi+1} 题 / 共 ${L.quiz.length} 题</span><span class="prog">⭐ ${cur.correctCount}</span></div>
+    <div class="qcard">
+      <div class="qtext">${Q.q}</div>
+      ${Q.fig ? renderFig(Q.fig) : ""}
+      ${Q.type === "choice" ? renderChoices(Q) : renderNums(Q)}
+    </div>`;
+  st.scrollTop = 0;
+  if (Q.type === "choice") {
+    st.querySelectorAll(".choice").forEach((b, i) => b.addEventListener("click", () => answerChoice(Q, i)));
+  } else {
+    st.querySelectorAll(".numkey").forEach(b => b.addEventListener("click", () => answerNum(Q, parseInt(b.dataset.v, 10))));
+  }
+}
+function renderChoices(Q){
+  const abc = "ABC";
+  return `<div class="choices">` + Q.opts.map((o, i) =>
+    `<button class="choice"><span class="abc">${abc[i]}</span>${o}</button>`).join("") + `</div>`;
+}
+function renderNums(Q){
+  return `<div class="ansline">我的答案：<span class="ansbox" id="ansbox">？</span></div>
+    <div class="numrow">` + [1,2,3,4,5,6,7,8,9,0].map(n =>
+      `<button class="numkey" data-v="${n}">${n}</button>`).join("") + `</div>`;
+}
+function renderFig(kind){
+  if (kind === "stars17by2") {
+    // 17 颗星星，已按 2 个一组圈好 8 组，剩 1 颗
+    let s = `<svg width="280" height="130" viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg">`;
+    for (let g = 0; g < 8; g++) {
+      const x = 10 + (g % 4) * 68, y = g < 4 ? 8 : 66;
+      s += `<rect x="${x-2}" y="${y}" width="60" height="52" rx="14" fill="none" stroke="#f5b841" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+      s += `<text x="${x+12}" y="${y+33}" font-size="22">⭐⭐</text>`;
+    }
+    s += `<text x="212" y="105" font-size="22">⭐</text>`;
+    s += `</svg>`;
+    return `<div class="qfig">${s}</div>`;
+  }
+  return "";
+}
+function answerChoice(Q, i){
+  if (i === Q.ans) { onCorrect(Q); }
+  else { onWrong(Q); }
+}
+function answerNum(Q, v){
+  if (v === Q.ans) { onCorrect(Q); }
+  else { onWrong(Q); }
+}
+/* 三步法测验内核：答对→下一题；答错→不公布答案，先追问提示，二次机会；再错→讲解 */
+function onCorrect(Q){
+  cur.correctCount += (cur.mistakesThisQ ? 0 : 1);
+  beep(660, .12, "sine", .06); setTimeout(()=>beep(880, .18, "sine", .06), 90);
+  cur.mistakesThisQ = false;
+  cur.qi++; showQuiz();
+}
+function onWrong(Q){
+  cur.mistakes++;
+  if (!cur.mistakesThisQ) {
+    // 第一次错：追问提示，不公布答案
+    cur.mistakesThisQ = true;
+    beep(220, .15, "triangle", .05);
+    showSheet(`🤔 再想一想`, `
+      <p>${Q.hint}</p>
+      <p style="color:var(--sub)">提示完了，下面再试一次——</p>
+      <button class="bigbtn hint-again" id="retry">我再试一次！</button>`);
+    document.getElementById("retry").addEventListener("click", hideSheet);
+  } else {
+    // 第二次错：讲解并给答案，本题计弱
+    state.weak.push({ k:cur.key, q:Q.q });
+    save();
+    beep(180, .2, "triangle", .05);
+    const ansTxt = Q.type === "choice" ? Q.opts[Q.ans] : String(Q.ans);
+    showSheet(`📖 讲解一下`, `
+      <p>这题的答案是：<b style="font-size:20px">${ansTxt}</b></p>
+      <p>${Q.hint}</p>
+      <p style="color:var(--sub)">听懂了就继续，这题之后还会回来找你玩哦（会进错题本）。</p>
+      <button class="bigbtn" id="nextAfterLearn">知道了，继续 →</button>`);
+    document.getElementById("nextAfterLearn").addEventListener("click", () => {
+      hideSheet(); cur.mistakesThisQ = false; cur.qi++; showQuiz();
+    });
+  }
+}
+
+/* ---------- 结算 ---------- */
+function finishLevel(){
+  const n = LEVELS[cur.key].quiz.length;
+  const perfect = cur.correctCount === n && cur.mistakes === 0;
+  const stars = perfect ? 3 : (cur.mistakes <= 2 ? 2 : (cur.correctCount > 0 ? 1 : 1));
+  const prev = starOf(cur.key);
+  if (stars > prev) { state.stars[cur.key] = stars; save(); }
+  beep(523,.15,"sine",.06); setTimeout(()=>beep(659,.15,"sine",.06),150); setTimeout(()=>beep(784,.3,"sine",.07),300);
+  if (stars >= 3) fireworks();
+  const nxt = nextOf(cur.key);
+  const st = document.getElementById("stage");
+  st.innerHTML = `<div class="result">
+    <div class="emoji">${stars===3?"🎉":stars===2?"😄":"💪"}</div>
+    <div class="bigstars">${[1,2,3].map(i=>`<span class="star-pop ${i<=stars?"":"off"}">⭐</span>`).join("")}</div>
+    <h2>${stars===3?"全部一次答对，太棒了！":stars===2?"完成！有小题目多想了一次":"过关！（再玩一次可以拿更多星星）"}</h2>
+    <div class="msg">${stars<3 ? "提示：一次答对不靠提示才能拿满 3 星哦" : "下一关已解锁"}</div>
+    <div class="rowbtns">
+      ${nxt && starOf(cur.key)>=1 ? `<button class="bigbtn" id="goNext">下一关 →</button>` : ""}
+      <button class="bigbtn ghost" id="goMap">回地图 🏔️</button>
+    </div>
+  </div>`;
+  st.scrollTop = 0;
+  document.getElementById("goMap").addEventListener("click", goHome);
+  if (nxt && starOf(cur.key)>=1) document.getElementById("goNext").addEventListener("click", () => openLevel(nxt));
+}
+
+/* ================= 浮层 / 音效 / 烟花 ================= */
+function showSheet(title, html){
+  document.getElementById("sheet").innerHTML = `<div class="ribbon">${title}</div>` + html;
+  document.getElementById("veil").style.display = "flex";
+}
+function hideSheet(){ document.getElementById("veil").style.display = "none"; }
+
+let AC = null;
+function beep(freq, dur, type, gain){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || .05, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  } catch(e){}
+}
+function fireworks(){
+  const box = document.getElementById("fireworks");
+  box.style.display = "block";
+  const icons = ["🎉","✨","🎆","⭐","🎊"];
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement("span");
+    s.className = "fw"; s.textContent = icons[i % icons.length];
+    s.style.left = (5 + Math.random() * 90) + "%";
+    s.style.top = (45 + Math.random() * 40) + "%";
+    s.style.animationDelay = (Math.random() * .8) + "s";
+    box.appendChild(s);
+  }
+  setTimeout(() => { box.style.display = "none"; box.innerHTML = ""; }, 2600);
+}
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("确定清空全部星星和错题记录吗？")) { state = { stars:{}, weak:[] }; save(); renderHome(); }
+});
+
+renderHome();
+</script>
+</body>
+</html>
