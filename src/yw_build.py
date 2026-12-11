@@ -61,7 +61,7 @@ function pickFromBook(bk) {
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }
-for (const bk of ["yw1", "yw2", "yw3", "yw4", "yw5", "yw6"]) Object.assign(LEVELS, { [bk + ".boss"]: {
+for (const bk of Object.keys(BOOKS)) Object.assign(LEVELS, { [bk + ".boss"]: {
   icon: "🏆", name: "综合大阅兵", trail: bk === "yw1" ? "ywtb" : bk + "tb", boss: true,
   lesson: { tag: "毕业时刻", title: BOOKS[bk].name + "语文大检阅",
     say: bk === "yw1"
