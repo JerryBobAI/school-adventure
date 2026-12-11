@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>学习大冒险 · 小学</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  :root {
+    --bg:#fdf6e9; --card:#ffffff; --ink:#4a3b2a; --sub:#9b8a72; --line:#eadcc3;
+    --blue:#5aa9e6; --orange:#f4a259; --green:#5cb85c; --pink:#ef7b8e; --gold:#f5b841;
+  }
+  html,body { height:100%; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .wrap { max-width:560px; width:100%; }
+  .hero { text-align:center; margin-bottom:26px; }
+  .hero h1 { font-size:30px; letter-spacing:3px; }
+  .hero p { color:var(--sub); margin-top:6px; font-size:15px; }
+  .cards { display:grid; gap:18px; }
+  a.card {
+    display:flex; align-items:center; gap:18px; text-decoration:none; color:var(--ink);
+    background:var(--card); border-radius:22px; padding:24px 26px;
+    box-shadow:0 3px 12px rgba(74,59,42,.08); border:2px solid transparent;
+    transition:transform .15s, border-color .15s;
+  }
+  a.card:active { transform:scale(.97); }
+  @media (hover:hover) { a.card:hover { transform:translateY(-3px); border-color:var(--c); } }
+  .cicon {
+    width:64px; height:64px; border-radius:18px; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:36px;
+    background:color-mix(in srgb, var(--c) 18%, #fff);
+  }
+  .cbody { flex:1; }
+  .cname { display:block; font-size:21px; font-weight:700; }
+  .cdesc { display:block; color:var(--sub); font-size:14px; margin-top:3px; }
+  .cgo { color:var(--c); font-size:22px; font-weight:700; flex:none; }
+  .foot { text-align:center; color:var(--sub); font-size:13px; margin-top:26px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🎒 学习大冒险</h1>
+      <p>选一个学科，开始闯关！</p>
+    </div>
+    <div class="cards">
+      <a class="card" href="小学数学大冒险.html" style="--c:var(--blue)">
+        <span class="cicon">🏔️</span>
+        <span class="cbody">
+          <span class="cname">数学大冒险</span>
+          <span class="cdesc">一到六年级 · 81 关 · 凑十破十 · 乘除法 · 分数方程</span>
+        </span>
+        <span class="cgo">›</span>
+      </a>
+      <a class="card" href="小学语文大冒险.html" style="--c:var(--orange)">
+        <span class="cicon">🏯</span>
+        <span class="cbody">
+          <span class="cname">语文大冒险</span>
+          <span class="cdesc">一年级 · 拼音 · 识字 · 笔画偏旁 · 古诗 · 谚语</span>
+        </span>
+        <span class="cgo">›</span>
+      </a>
+      <a class="card" href="英语大冒险.html" style="--c:var(--green)">
+        <span class="cicon">🌍</span>
+        <span class="cbody">
+          <span class="cname">英语大冒险</span>
+          <span class="cdesc">一年级 · 词汇听说 · 听音辨词 · 句型 · 情景对话</span>
+        </span>
+        <span class="cgo">›</span>
+      </a>
+    </div>
+    <div class="foot">离线可玩 · 双击即开 · 进度自动保存</div>
+  </div>
+</body>
+</html>

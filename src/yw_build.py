@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""组装 小学语文大冒险.html：数学版骨架(head+引擎) + 语文数据层"""
+import re
+
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+SRC = os.path.join(_ROOT, "小学数学大冒险.html")
+DATA = os.path.join(_HERE, "yw_data.js")
+OUT = os.path.join(_ROOT, "小学语文大冒险.html")
+
+html = open(SRC).read()
+data = open(DATA).read()
+lines = html.split("\n")
+
+# --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案 ---
+head = "\n".join(lines[:next(i for i, l in enumerate(lines) if l.strip() == "<script>")])
+head = head.replace("<title>数学大冒险 · 小学</title>", "<title>语文大冒险 · 一年级</title>")
+head = head.replace("<h1>🏔️ 数学大冒险</h1>", "<h1>🏯 语文大冒险</h1>")
+head = head.replace(
+    "题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。",
+    "题目每次不同：</b>拼音、识字、量词、古诗等由随机生成器现场抽题（每次玩样例都不一样），知识点题选项顺序打乱——孩子背不住答案，只能真会。")
+head = head.replace(
+    "说理题（为什么……）是掌握分水岭",
+    "「为什么/为什么这么配」类说理题是掌握分水岭")
+
+# --- 2. 引擎（「状态」注释头 → renderTabs 尾行，标记切位）：改学科耦合 ---
+i0 = next(i for i, l in enumerate(lines) if l.strip() == "/* ================= 状态 ================= */")
+i1 = max(i for i, l in enumerate(lines) if l.rstrip().endswith("renderTabs(); renderTrailsBox();"))
+assert i0 < i1
+engine = "\n" + "\n".join(lines[i0:i1 + 1])
+assert engine.endswith("renderTabs(); renderTrailsBox();"), engine[-80:]
+assert 'const LS_KEY = "aitutor_v2";' in engine
+engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "yw_v1";')
+assert 'const s = { lastBook: "g2", books: {} };' in engine
+engine = engine.replace('const s = { lastBook: "g2", books: {} };', 'const s = { lastBook: "yw1", books: {} };')
+assert 'state.lastBook : "g2";' in engine
+engine = engine.replace('state.lastBook : "g2";', 'state.lastBook : "yw1";')
+assert engine.count('curBook === "g1"') == 2
+engine = engine.replace('curBook === "g1"', 'curBook === "yw1"')
+# 学科版 BOOKS 无 g2：数学旧进度迁移行会把 undefined.stars 写崩（2026-12-12 Arc file:// 首开白屏实锤）
+mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
+assert engine.count(mig) == 1
+engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
+# 语文四声题有 4 选项，徽章字母扩到 ABCD
+assert engine.count('const abc = "ABC";') == 1
+engine = engine.replace('const abc = "ABC";', 'const abc = "ABCD";')
+
+# --- 3. boss 注册（照搬数学版 pickFromBook 模式，语文版不用 6 册循环） ---
+boss_block = '''
+/* ---------- 综合大阅兵（boss 关）：全年级关卡混排 10 题 ---------- */
+// 本年级全部普通主线的最后一关都拿到星才开（见 unlocked）
+function pickFromBook(bk) {
+  const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
+  const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
+  const quiz = buildQuiz(L);
+  return quiz[Math.floor(Math.random() * quiz.length)];
+}
+Object.assign(LEVELS, { "yw1.boss": {
+  icon: "🏆", name: "综合大阅兵", trail: "ywtb", boss: true,
+  lesson: { tag: "毕业时刻", title: "一年级语文大检阅",
+    say: "拼音、声调、拼读、识字、笔画、偏旁、词语、古诗、谚语——<b>十条主线全通关</b>，才能进这道大门。<br>10 道题从全年级随机抽，每次都不同。全对拿 3 星，你就是<b>一年级语文小状元</b>！",
+    care: "别紧张——每道题都是你学过的。想不起就想想那关的讲解卡说了什么。" },
+  quiz: Array.from({ length: 10 }, () => ({ gen: () => pickFromBook("yw1") })),
+}});
+
+/* ================= 状态 ================= */'''
+
+assert engine.startswith("\n/* ================= 状态 ================= */"), engine[:100]
+engine = boss_block + engine[len("\n/* ================= 状态 ================= */"):]
+# 引擎开头补一行（boss_block 已含状态头，替换后 engine 顶部即 boss 注释）
+engine = "\n" + engine
+
+# --- 4. 组装 ---
+out = head + "\n<script>\n" + data + "\n" + engine + "\n</script>\n</body>\n</html>\n"
+open(OUT, "w").write(out)
+print(f"OK {len(out)} bytes -> {OUT}")
