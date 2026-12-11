@@ -43,9 +43,7 @@ engine = engine.replace('curBook === "g1"', 'curBook === "yy1"')
 mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
 assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
-# 英语题 4 选项常见，徽章字母扩到 ABCD
-assert engine.count('const abc = "ABC";') == 1
-engine = engine.replace('const abc = "ABC";', 'const abc = "ABCD";')
+# （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
 
 # --- 3. 语音双语化：听音题用 en-US，其余 zh-CN ---
 # 3a. pickVoice 同时备好英文 voice
