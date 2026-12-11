@@ -20,6 +20,7 @@
 14. **学科扩册模式**（2026-12-12，英语先趟路、语文照搬）：一年级之外扩到六年级 → **GENP 参数化生成器层**（「生成器(池)」形式，池条目自带硬编码干扰，生成器只做去调防撞与乱序；一年级 GEN 闭包零改动零回归）+ **boss 注册改 JS 循环 6 册**（yw1 特判历史遗留 trail "ywtb"）+ **v2ret 旧存档补全**（玩过一年级版的用户升级后 `totalStars("yw2")` 崩——load 返回前把 BOOKS 缺的新册补 `{stars:{},weak:[]}`）。内容按教材年级知识结构组织、词库按课标通识精选不逐单元对齐；每册 9 普通线×2 关 + boss。执行口径先声明再动手，生成器层参数化复用是「新能力最小介入」的正面示范。
 15. **语文扩册数据层三实锤**（2026-12-12）：① 池条目元组**缺位**（XC5/XC5 修辞池写成 4 元组，生成器按 5 元组解构 → 答案错位+hint undefined）——断言的「hint undefined」抽查兜住了，池条目格式变更必须对照生成器解构位数逐条核对；② 双解句干扰只放安全项（「却似半天里起个霹雳」是比喻+夸张混合，干扰放拟人/排比）；③ 病句题面写完必须通读（本轮自查出 1 处题面残缺、2 处干扰项表述含混、1 处双解题，均入提交前修正）。
 16. **截图 wrapper 必须与目标页同源**（2026-12-12 实锤）：file:// 打开的外层 wrapper 访问 http://localhost:8642 的 iframe 被跨域拦截（`Blocked a frame with origin "null"`），`openLevel` 调不到、截图只拍到地图假象 → wrapper 落服务根内（`src/.shots/`，gitignore 收口）HTTP 同源打开；wrapper 必须自带 `<title>` 供 dump-dom 探测 ERR（正常路径不写 title，探测不到东西）。
+17. **flex 容器里 `margin:auto` 禁用 stretch**（2026-12-12 实锤）：用户要求答题卡与标题条同宽——`#level .top` 的 `max-width:720px; margin:auto` 看着该 720px，实际 flex column 容器里**左右 auto margin 使 align-self:stretch 失效**（规范行为），标题条收缩为内容宽 453px，`max-width` 形同虚设；答题区改 `margin:auto` 后反而由内容撑到 720px，比标题条还宽 → 两者都改**显式 `width:720px; max-width:calc(100% - 24px)`** 才真正同宽。教训：flex 子项要定宽就显式写 width，「max-width + margin:auto」在 flex 里不是居中定宽的等价写法；布局异常时用 computed style 探针（offsetWidth + margin 解析值）实测，别靠脑补盒模型。
 
 ## 已知约束
 

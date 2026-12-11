@@ -183,8 +183,8 @@
   /* 宽屏放开地图宽度：地图双列铺满，答题视图与家长面板仍按 720 舒适行宽居中 */
   @media (min-width:1000px){
     #app { max-width:1160px }
-    #level .top { max-width:720px; margin:10px auto 0 }
-    #level .stage { max-width:720px; margin-left:auto; margin-right:auto }
+    #level .top { width:720px; max-width:calc(100% - 24px); margin:10px auto 0 } /* 显式宽：flex 容器里 margin:auto 会禁用 stretch，max-width 钳不出同宽（top 收缩成内容宽 453px 实锤） */
+    #level .stage { width:720px; max-width:calc(100% - 24px); margin-left:auto; margin-right:auto; padding-left:0; padding-right:0 } /* 与标题条严格同宽：答题卡/讲解卡不再窄一截 */
     details.parent { max-width:720px; margin-left:auto; margin-right:auto }
   }
 </style>
