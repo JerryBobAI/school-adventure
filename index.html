@@ -40,6 +40,8 @@
   .cstars { display:block; font-size:13px; margin-top:6px; color:var(--gold); font-weight:700; }
   .cstars.zero { color:var(--sub); font-weight:400; }
   .cgo { color:var(--c); font-size:22px; font-weight:700; flex:none; }
+  .totalbar { display:inline-block; background:var(--card); border-radius:999px; padding:7px 18px; margin-top:12px; font-size:15px; font-weight:700; color:var(--gold); box-shadow:0 2px 8px rgba(74,59,42,.08); }
+  .totalbar.zero { color:var(--sub); font-weight:400; }
   .foot { text-align:center; color:var(--sub); font-size:13px; margin-top:26px; }
 </style>
 </head>
@@ -48,6 +50,7 @@
     <div class="hero">
       <h1>🎒 学习大冒险</h1>
       <p>选一个学科，开始闯关！</p>
+      <div class="totalbar" id="totalBar"></div>
     </div>
     <div class="cards">
       <a class="card" href="小学数学大冒险.html" style="--c:var(--blue)" data-ls="aitutor_v2" data-total="243">
@@ -81,18 +84,25 @@
     <div class="foot">离线可玩 · 双击即开 · 进度自动保存</div>
   <script>
   // 各学科星数动态显示：读学科版存档（同源 file:// 共享 localStorage；data-total=关数×3，改关数记得同步）
+  // hero 总星条：grand 由三卡 data-total 求和（上限只维护一处），sum=三学科实收星之和
+  let grand = 0, sum = 0;
   document.querySelectorAll("a.card").forEach(a => {
     const total = +a.dataset.total;
+    grand += total;
     let n = 0;
     try {
       const s = JSON.parse(localStorage.getItem(a.dataset.ls));
       if (s && s.books) for (const b of Object.values(s.books)) for (const v of Object.values(b.stars || {})) n += v;
     } catch (e) {}
+    sum += n;
     const el = a.querySelector(".cstars");
     if (!el) return;
     el.textContent = n > 0 ? `⭐ ${n} / ${total}` : `⭐ 0 / ${total} · 快来开门`;
     if (n === 0) el.classList.add("zero");
   });
+  const tb = document.getElementById("totalBar");
+  tb.textContent = sum > 0 ? `⭐ ${sum} / ${grand} 颗星星` : `⭐ 0 / ${grand} · 快来开门`;
+  if (sum === 0) tb.classList.add("zero");
   </script>
   </div>
 </body>
