@@ -73,11 +73,17 @@
   @keyframes flagWave { 0%,100% { transform:skewY(-4deg) scaleX(1); } 50% { transform:skewY(4deg) scaleX(.92); } }
   .trail-note { color:var(--sub); font-size:13px; margin-top:2px; }
 
-  details.parent { margin-top:26px; background:var(--card); border-radius:16px; padding:0; overflow:hidden; box-shadow:0 2px 8px rgba(74,59,42,.08); }
-  details.parent summary { list-style:none; padding:13px 16px; font-size:15px; color:var(--sub); cursor:pointer; }
-  details.parent summary::-webkit-details-marker { display:none; }
-  details.parent .body { padding:0 16px 16px; font-size:14.5px; color:var(--ink); }
-  details.parent .body p { margin:6px 0; }
+  /* 家长面板：地图右上角 icon 入口（与门厅左上角对称），点开是浮窗对话框 */
+  .parentbtn { position:fixed; top:12px; right:max(12px, calc(50% - 360px)); z-index:5; background:#f4ead7; border:none; border-radius:12px; padding:9px 12px; font-size:17px; font-family:inherit; cursor:pointer; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区右上角（720px 档） */
+  .parentmask { position:fixed; inset:0; z-index:20; background:rgba(74,59,42,.45); display:none; align-items:center; justify-content:center; padding:18px; }
+  .parentmask.open { display:flex; }
+  .parentdlg { background:var(--card); border-radius:22px; width:100%; max-width:560px; max-height:82vh; overflow-y:auto; padding:16px 20px 20px; box-shadow:0 14px 44px rgba(74,59,42,.35); animation:dlgIn .28s cubic-bezier(.34,1.45,.64,1); }
+  @keyframes dlgIn { from { transform:scale(.82) translateY(16px); opacity:0; } }
+  .parentdlg .dhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+  .parentdlg .dhead b { font-size:17px; }
+  .parentdlg .dclose { background:#f4ead7; border:none; border-radius:10px; width:34px; height:34px; font-size:15px; font-family:inherit; color:var(--sub); flex:none; }
+  .parentdlg .body { font-size:14.5px; color:var(--ink); }
+  .parentdlg .body p { margin:6px 0; }
   .hrow { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:7px 0 0; }
   .htrail { flex:none; width:116px; font-size:12.5px; color:var(--sub); }
   .hcell { position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:1px; border-radius:9px; padding:3px 7px 2px; font-size:12px; line-height:1.3; }
@@ -190,7 +196,7 @@
     .homebtn { left:max(12px, calc(50% - 580px)) } /* 宽屏档对齐 1160px 内容区左上角 */
     #level .top { width:720px; max-width:calc(100% - 24px); margin:10px auto 0 } /* 显式宽：flex 容器里 margin:auto 会禁用 stretch，max-width 钳不出同宽（top 收缩成内容宽 453px 实锤） */
     #level .stage { width:720px; max-width:calc(100% - 24px); margin-left:auto; margin-right:auto; padding-left:0; padding-right:0 } /* 与标题条严格同宽：答题卡/讲解卡不再窄一截 */
-    details.parent { max-width:720px; margin-left:auto; margin-right:auto }
+    .parentbtn { right:max(12px, calc(50% - 580px)) } /* 宽屏档对齐 1160px 内容区右上角 */
   }
 </style>
 </head>
@@ -205,17 +211,20 @@
     <div class="booktabs" id="bookTabs"></div>
     <button class="bigbtn" id="goReviewMap" style="display:none;background:linear-gradient(135deg,#e8734a,#d97706)">🎯 复习 1 道错题</button>
     <div id="trails"></div>
-    <details class="parent">
-      <summary>👨‍👩‍👧 家长面板（点开）</summary>
-      <div class="body">
+    <button class="parentbtn" id="parentBtn" title="家长面板" aria-label="家长面板">👨‍👩‍👧</button>
+    <div class="parentmask" id="parentMask">
+      <div class="parentdlg">
+        <div class="dhead"><b>👨‍👩‍👧 家长面板</b><button class="dclose" id="parentClose" aria-label="关闭">✕</button></div>
+        <div class="body">
         <p><b>这个页面怎么用：</b>每关先「学一学」（底层逻辑·孩子版），再「考一考」。答错不会公布答案，先给提示让孩子再想一次——两次都错才讲解。一次答对才有 3 星，≥1 星解锁下一关。</p>
         <p><b>题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。</p>
         <p><b>错题会回来找他：</b>过关后结算屏有「🎯 复习错题」，答对一次只算赢一场，<b>连赢两次</b>这道题才从错题本划掉——隔一会儿还能对，才是真会。全年级主线通关后，地图底部解锁「🏁 综合大阅兵」（全年级混排 10 题）。</p>
         <p><b>陪学要点：</b>孩子答错时别急着教，先问「提示卡上的话你同意吗？」；说理题（为什么……）是掌握分水岭，答对才算真懂。</p>
         <p id="parentStatus"></p>
         <button class="resetbtn" id="resetBtn">重置当前年级进度</button>
+        </div>
       </div>
-    </details>
+    </div>
   </div>
 
   <div id="level">
@@ -2720,7 +2729,7 @@ function shakeLocked(el) {
 }
 // 通用按钮动效音：主按钮 / 年级签 / 地图节点 / 读题键统一「嗒」（锁住节点留给 shakeLocked 低鸣）
 document.addEventListener("pointerdown", e => {
-  if (e.target.closest(".bigbtn, .btab, .node:not(.locked), .speakbtn")) beep(660, .05, "triangle", .045);
+  if (e.target.closest(".bigbtn, .btab, .node:not(.locked), .speakbtn, .parentbtn")) beep(660, .05, "triangle", .045);
 });
 
 /* ================= 关卡 ================= */
@@ -3156,6 +3165,11 @@ document.getElementById("resetBtn").addEventListener("click", () => {
     state.books[curBook] = { stars: {}, weak: [], skipped: {} }; save(); renderTabs(); renderTrailsBox();
   }
 });
+// 家长面板浮窗：icon 开、✕/点遮罩关（内容 parentStatus 由 renderTrailsBox 每次刷新，开窗即最新）
+const parentMask = document.getElementById("parentMask");
+document.getElementById("parentBtn").addEventListener("click", () => parentMask.classList.add("open"));
+document.getElementById("parentClose").addEventListener("click", () => parentMask.classList.remove("open"));
+parentMask.addEventListener("click", e => { if (e.target === parentMask) parentMask.classList.remove("open"); });
 
 renderTabs(); renderTrailsBox();
 </script>
