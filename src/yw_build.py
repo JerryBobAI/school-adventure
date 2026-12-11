@@ -15,7 +15,7 @@ lines = html.split("\n")
 
 # --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案 ---
 head = "\n".join(lines[:next(i for i, l in enumerate(lines) if l.strip() == "<script>")])
-head = head.replace("<title>数学大冒险 · 小学</title>", "<title>语文大冒险 · 一年级</title>")
+head = head.replace("<title>数学大冒险 · 小学</title>", "<title>语文大冒险 · 1-6 年级</title>")
 head = head.replace("<h1>🏔️ 数学大冒险</h1>", "<h1>🏯 语文大冒险</h1>")
 head = head.replace(
     "题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。",
@@ -32,6 +32,11 @@ engine = "\n" + "\n".join(lines[i0:i1 + 1])
 assert engine.endswith("renderTabs(); renderTrailsBox();"), engine[-80:]
 assert 'const LS_KEY = "aitutor_v2";' in engine
 engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "yw_v1";')
+# 旧版 yw_v1 存档（只有 books.yw1）遇上 6 册版：totalStars 访问 state.books["yw2"].stars 崩——返回前补全新册
+old_v2ret = '  if (v2 && v2.books) return v2;'
+assert engine.count(old_v2ret) == 1
+engine = engine.replace(old_v2ret,
+    '  if (v2 && v2.books) { for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [] }; return v2; }')
 assert 'const s = { lastBook: "g2", books: {} };' in engine
 engine = engine.replace('const s = { lastBook: "g2", books: {} };', 'const s = { lastBook: "yw1", books: {} };')
 assert 'state.lastBook : "g2";' in engine
@@ -46,22 +51,24 @@ engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没
 assert engine.count('const abc = "ABC";') == 1
 engine = engine.replace('const abc = "ABC";', 'const abc = "ABCD";')
 
-# --- 3. boss 注册（照搬数学版 pickFromBook 模式，语文版不用 6 册循环） ---
+# --- 3. boss 注册（每册一个：本册全关卡混抽 10 题；JS 循环生成 6 册） ---
 boss_block = '''
-/* ---------- 综合大阅兵（boss 关）：全年级关卡混排 10 题 ---------- */
-// 本年级全部普通主线的最后一关都拿到星才开（见 unlocked）
+/* ---------- 综合大阅兵（boss 关）：每册全关卡混排 10 题 ---------- */
+// 本册全部普通主线的最后一关都拿到星才开（见 unlocked）
 function pickFromBook(bk) {
   const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
   const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }
-Object.assign(LEVELS, { "yw1.boss": {
-  icon: "🏆", name: "综合大阅兵", trail: "ywtb", boss: true,
-  lesson: { tag: "毕业时刻", title: "一年级语文大检阅",
-    say: "拼音、声调、拼读、识字、笔画、偏旁、词语、古诗、谚语——<b>十条主线全通关</b>，才能进这道大门。<br>10 道题从全年级随机抽，每次都不同。全对拿 3 星，你就是<b>一年级语文小状元</b>！",
+for (const bk of ["yw1", "yw2", "yw3", "yw4", "yw5", "yw6"]) Object.assign(LEVELS, { [bk + ".boss"]: {
+  icon: "🏆", name: "综合大阅兵", trail: bk === "yw1" ? "ywtb" : bk + "tb", boss: true,
+  lesson: { tag: "毕业时刻", title: BOOKS[bk].name + "语文大检阅",
+    say: bk === "yw1"
+      ? "拼音、声调、拼读、识字、笔画、偏旁、词语、古诗、谚语——<b>十条主线全通关</b>，才能进这道大门。<br>10 道题从全年级随机抽，每次都不同。全对拿 3 星，你就是<b>一年级语文小状元</b>！"
+      : `${BOOKS[bk].sub}——<b>${BOOKS[bk].trails.filter(t => !t.boss).length} 条主线全通关</b>，才能进这道大门。<br>10 道题从本册全部关卡随机抽，每次都不同。全对拿 3 星，你就是<b>${BOOKS[bk].name}语文小状元</b>！`,
     care: "别紧张——每道题都是你学过的。想不起就想想那关的讲解卡说了什么。" },
-  quiz: Array.from({ length: 10 }, () => ({ gen: () => pickFromBook("yw1") })),
+  quiz: Array.from({ length: 10 }, () => ({ gen: () => pickFromBook(bk) })),
 }});
 
 /* ================= 状态 ================= */'''
