@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8">
+<!-- 截图探针：写 localStorage 后跳转学科页（?m=yy3 切册 / ?m=old 注入旧数学数据防白屏回归） -->
+<script>
+const m = new URLSearchParams(location.search).get("m") || "yy1";
+if (m === "old") localStorage.setItem("yy_v1", JSON.stringify({ lastBook: "g2", books: { g2: { stars: { "g1t1.l1": 3 }, weak: [] } } }));
+else localStorage.setItem("yy_v1", JSON.stringify({ lastBook: m, books: {} }));
+location.replace("../英语大冒险.html");
+</script>
