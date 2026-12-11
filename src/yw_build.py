@@ -47,9 +47,7 @@ engine = engine.replace('curBook === "g1"', 'curBook === "yw1"')
 mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
 assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
-# 语文四声题有 4 选项，徽章字母扩到 ABCD
-assert engine.count('const abc = "ABC";') == 1
-engine = engine.replace('const abc = "ABC";', 'const abc = "ABCD";')
+# （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
 
 # --- 3. boss 注册（每册一个：本册全关卡混抽 10 题；JS 循环生成 6 册） ---
 boss_block = '''

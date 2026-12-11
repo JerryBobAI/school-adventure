@@ -37,6 +37,8 @@
   .cbody { flex:1; }
   .cname { display:block; font-size:21px; font-weight:700; }
   .cdesc { display:block; color:var(--sub); font-size:14px; margin-top:3px; }
+  .cstars { display:block; font-size:13px; margin-top:6px; color:var(--gold); font-weight:700; }
+  .cstars.zero { color:var(--sub); font-weight:400; }
   .cgo { color:var(--c); font-size:22px; font-weight:700; flex:none; }
   .foot { text-align:center; color:var(--sub); font-size:13px; margin-top:26px; }
 </style>
@@ -48,32 +50,50 @@
       <p>选一个学科，开始闯关！</p>
     </div>
     <div class="cards">
-      <a class="card" href="小学数学大冒险.html" style="--c:var(--blue)">
+      <a class="card" href="小学数学大冒险.html" style="--c:var(--blue)" data-ls="aitutor_v2" data-total="243">
         <span class="cicon">🏔️</span>
         <span class="cbody">
           <span class="cname">数学大冒险</span>
           <span class="cdesc">一到六年级 · 81 关 · 凑十破十 · 乘除法 · 分数方程</span>
+          <span class="cstars"></span>
         </span>
         <span class="cgo">›</span>
       </a>
-      <a class="card" href="小学语文大冒险.html" style="--c:var(--orange)">
+      <a class="card" href="小学语文大冒险.html" style="--c:var(--orange)" data-ls="yw_v1" data-total="357">
         <span class="cicon">🏯</span>
         <span class="cbody">
           <span class="cname">语文大冒险</span>
           <span class="cdesc">1-6 年级 · 拼音识字 · 多音形近 · 古诗文 · 修辞 · 病句</span>
+          <span class="cstars"></span>
         </span>
         <span class="cgo">›</span>
       </a>
-      <a class="card" href="英语大冒险.html" style="--c:var(--green)">
+      <a class="card" href="英语大冒险.html" style="--c:var(--green)" data-ls="yy_v1" data-total="324">
         <span class="cicon">🌍</span>
         <span class="cbody">
           <span class="cname">英语大冒险</span>
           <span class="cdesc">1-6 年级 · 词汇听说 · 听音辨词 · 句型 · 语法 · 情景对话</span>
+          <span class="cstars"></span>
         </span>
         <span class="cgo">›</span>
       </a>
     </div>
     <div class="foot">离线可玩 · 双击即开 · 进度自动保存</div>
+  <script>
+  // 各学科星数动态显示：读学科版存档（同源 file:// 共享 localStorage；data-total=关数×3，改关数记得同步）
+  document.querySelectorAll("a.card").forEach(a => {
+    const total = +a.dataset.total;
+    let n = 0;
+    try {
+      const s = JSON.parse(localStorage.getItem(a.dataset.ls));
+      if (s && s.books) for (const b of Object.values(s.books)) for (const v of Object.values(b.stars || {})) n += v;
+    } catch (e) {}
+    const el = a.querySelector(".cstars");
+    if (!el) return;
+    el.textContent = n > 0 ? `⭐ ${n} / ${total}` : `⭐ 0 / ${total} · 快来开门`;
+    if (n === 0) el.classList.add("zero");
+  });
+  </script>
   </div>
 </body>
 </html>
