@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8">
+<!-- 截图探针：写 localStorage 后跳转学科页（?m=yw3 切册 / ?m=old 注入旧一年级语文存档防白屏回归） -->
+<script>
+const m = new URLSearchParams(location.search).get("m") || "yw1";
+if (m === "old") localStorage.setItem("yw_v1", JSON.stringify({ lastBook: "yw1", books: { yw1: { stars: { "yw1t1.l1": 3 }, weak: [] } } }));
+else localStorage.setItem("yw_v1", JSON.stringify({ lastBook: m, books: {} }));
+location.replace("../小学语文大冒险.html");
+</script>

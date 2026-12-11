@@ -17,9 +17,12 @@
 11. **语文生成器防撞**（数学版「退化参数撞车」的语文变体）：同音异调字互为干扰必排（`bare()` NFD 去调比较）；拼读干扰限定真音节表（KEPIN）；古诗接句干扰跨诗抽取；四声题 4 选项暴露了引擎 `abc="ABC"` 徽章硬编码 → 组装时替换为 `"ABCD"`。
 12. **英语版双语语音**（2026-12-12）：`speechSynthesis` 是 per-window 对象（hook 探针必须打进 iframe 内部）；引擎 `speakQ` 的 `.replace(/x/g,"几")` 会把英语词（box/six）读成「几」→ 组装时删除；听音题加 `Q.en` 字段约定——组装层在 speakQ 开头插分支只读英文（读选项=泄漏答案）；`let` 顶层声明不挂 window（跨 iframe 探针读不到，用行为验证而非属性探测）。
 13. **目录改名 math-adventure → school-adventure**（2026-12-12）：三学科门厅落地后 math 名不副实 → school 更贴「小学学科闯关」且容纳未来学科扩展；改名要趁早（引用面小）。`git mv` rename 历史无损；构建脚本 `__dirname` 相对定位不受影响；预览服务杀掉在新路径重启。
+14. **学科扩册模式**（2026-12-12，英语先趟路、语文照搬）：一年级之外扩到六年级 → **GENP 参数化生成器层**（「生成器(池)」形式，池条目自带硬编码干扰，生成器只做去调防撞与乱序；一年级 GEN 闭包零改动零回归）+ **boss 注册改 JS 循环 6 册**（yw1 特判历史遗留 trail "ywtb"）+ **v2ret 旧存档补全**（玩过一年级版的用户升级后 `totalStars("yw2")` 崩——load 返回前把 BOOKS 缺的新册补 `{stars:{},weak:[]}`）。内容按教材年级知识结构组织、词库按课标通识精选不逐单元对齐；每册 9 普通线×2 关 + boss。执行口径先声明再动手，生成器层参数化复用是「新能力最小介入」的正面示范。
+15. **语文扩册数据层三实锤**（2026-12-12）：① 池条目元组**缺位**（XC5/XC5 修辞池写成 4 元组，生成器按 5 元组解构 → 答案错位+hint undefined）——断言的「hint undefined」抽查兜住了，池条目格式变更必须对照生成器解构位数逐条核对；② 双解句干扰只放安全项（「却似半天里起个霹雳」是比喻+夸张混合，干扰放拟人/排比）；③ 病句题面写完必须通读（本轮自查出 1 处题面残缺、2 处干扰项表述含混、1 处双解题，均入提交前修正）。
+16. **截图 wrapper 必须与目标页同源**（2026-12-12 实锤）：file:// 打开的外层 wrapper 访问 http://localhost:8642 的 iframe 被跨域拦截（`Blocked a frame with origin "null"`），`openLevel` 调不到、截图只拍到地图假象 → wrapper 落服务根内（`src/.shots/`，gitignore 收口）HTTP 同源打开；wrapper 必须自带 `<title>` 供 dump-dom 探测 ERR（正常路径不写 title，探测不到东西）。
 
 ## 已知约束
 
-- headless Chrome 截图拍不到 CSS 动画终态（半透明假象），`/tmp/aitutor_shots.sh` 注入动画归零样式拍终态；`--screenshot` 固定截布局视口，滚动无效；窄屏用 iframe 包 390px；注入 localStorage 必须「外层先写再 createElement iframe」防 reload 循环。
+- headless Chrome 截图拍不到 CSS 动画终态（半透明假象），截图脚本注入动画归零样式拍终态；`--screenshot` 固定截布局视口，滚动无效；窄屏用 iframe 包 390px；注入 localStorage 必须「外层先写再 createElement iframe」防 reload 循环；学科版探针走 HTTP（`src/*_probe.html?m=` 写 localStorage 后 `location.replace` 跳转，file:// 写不了）。
 - 题面运算符是全角 `×`(U+00D7) `÷`(U+00F7) `−`(U+2212)，断言正则不能写 ASCII。
 - `color-mix` 有 `background:var(--card)` 兜底行，旧浏览器降级白底。
