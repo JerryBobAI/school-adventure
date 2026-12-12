@@ -38,9 +38,10 @@ const DXC = {
   },
   /* grow：按住浇水盆栽长高——「持续适量」类概念（道法册片段可按需配置） */
   grow: {},
-  /* flip：翻卡，正面名字，翻面看好习惯 */
+  /* flip：翻卡，正面名字，翻面看好习惯（speak:true=翻面后再点朗读，点按必有反馈） */
   flip: {
     pack: {
+      speak: true,
       cards: [
         { icon: "📚", name: "课本", back: "上课要用的书——<b>按课表</b>装，不落下" },
         { icon: "✏️", name: "铅笔橡皮", back: "写字的小帮手，<b>削好铅笔</b>再睡觉" },
@@ -52,6 +53,7 @@ const DXC = {
       hint: "👆 点卡片翻面——看看书包里该装什么",
     },
     friend: {
+      speak: true,
       cards: [
         { icon: "👋", name: "主动问好", back: "见到老师同学<b>打招呼</b>——「老师好」「你好」" },
         { icon: "🎮", name: "一起玩", back: "「一网不捞鱼」——<b>一起做游戏</b>就成了朋友" },
@@ -193,27 +195,6 @@ const DXC = {
 .dxc-pick .dxc-ptip { text-align: center; font-size: 12.5px; color: #b6a888; margin-top: 10px; }
 .dxc-pick .dxc-pdone { text-align: center; font-size: 14px; color: #7e6530; font-weight: 700; margin-top: 12px;
   animation: dxc-pop-in .5s cubic-bezier(.34,1.56,.64,1); }
-
-/* ---- tint：点色球/图标读词卡 ---- */
-.dxc-tint .dxc-trow { display:flex; justify-content:center; align-items:flex-end; gap:20px; margin:8px 0 12px; flex-wrap:wrap; }
-.dxc-tint .dxc-tdot { position:relative; font-size:46px; line-height:1.15; cursor:pointer; display:inline-block;
-  transition:transform .18s, filter .18s; animation:dxc-card-in .5s cubic-bezier(.34,1.4,.64,1) backwards; }
-.dxc-tint .dxc-tdot:nth-child(1) { animation-delay:.05s } .dxc-tint .dxc-tdot:nth-child(2) { animation-delay:.15s }
-.dxc-tint .dxc-tdot:nth-child(3) { animation-delay:.25s } .dxc-tint .dxc-tdot:nth-child(4) { animation-delay:.35s }
-.dxc-tint .dxc-tdot:nth-child(5) { animation-delay:.45s } .dxc-tint .dxc-tdot:nth-child(n+6) { animation-delay:.55s }
-.dxc-tint .dxc-tdot:hover { transform:scale(1.18) translateY(-3px); filter:drop-shadow(0 5px 9px rgba(150,120,60,.35)); }
-.dxc-tint .dxc-tdot:active { transform:scale(.9); }
-.dxc-tint .dxc-tdot.dxc-bounce { animation:dxc-tbounce .6s cubic-bezier(.34,1.56,.64,1); }
-@keyframes dxc-tbounce { 0%{transform:translateY(0) scale(1)} 35%{transform:translateY(-14px) scale(1.15)} 62%{transform:translateY(0) scale(.93)} 82%{transform:translateY(-5px) scale(1.04)} 100%{transform:translateY(0) scale(1)} }
-.dxc-tint .dxc-tcn { position:absolute; top:-20px; left:50%; transform:translateX(-50%); background:#fffdf7; border:1.5px solid #e3d5b4;
-  border-radius:10px 12px 10px 12px; padding:1px 8px; font-size:12px; font-weight:700; color:#5d5038; white-space:nowrap;
-  opacity:0; transition:opacity .25s; pointer-events:none; }
-.dxc-tint .dxc-tdot.dxc-say .dxc-tcn { opacity:1; }
-.dxc-tint .dxc-twords { text-align:center; font-size:19px; font-weight:700; color:#5d5038; letter-spacing:1px; margin-top:2px; }
-.dxc-tint .dxc-tw { cursor:pointer; padding:2px 4px; border-radius:6px; display:inline-block; transition:color .15s, background .15s, transform .15s; }
-.dxc-tint .dxc-tw:hover { color:#e0a95e; background:#fff8ea; transform:translateY(-2px); }
-.dxc-tint .dxc-tw.dxc-hl { color:#e0a95e; background:#fff8ea; }
-.dxc-tint .dxc-thint { text-align:center; font-size:12.5px; color:#b6a888; margin-top:9px; }
 `;
   document.head.appendChild(st);
 })();
@@ -229,7 +210,7 @@ DXC.render = {
         `<div class="dxc-card" data-id="${it.id}"><span class="dxc-card-ic">${it.icon}</span>${it.label}</div>`).join("")}</div>`;
     let next = 0;
     el.querySelectorAll(".dxc-card").forEach(card => {
-      card.addEventListener("pointerdown", () => {
+      card.addEventListener("click", () => { // click 而非 pointerdown：触屏滚动起手落在卡上时 pointerdown 先于 pointercancel 触发会误吃错误反馈/静默消耗卡（design HIGH）；flip 已是 click 先例
         if (card.classList.contains("dxc-used")) return;
         const id = +card.dataset.id;
         if (id === next + 1) {
@@ -280,12 +261,10 @@ DXC.render = {
     };
     el.innerHTML = `
       <svg viewBox="0 0 ${W} 170" width="100%" style="max-width:${W}px" role="img" aria-label="盆栽：按住浇水会慢慢长高">
-        ${cfg.rain ? "" : ""}
         <g class="dxc-plant"></g>
         <g class="dxc-rain" style="display:none">
           ${[96, 112, 128, 144].map(x => `<circle class="dxc-drop" cx="${x}" cy="18" r="3.5" fill="#5aa7d6"/>`).join("")}
         </g>
-        ${prog >= 1 ? "" : ""}
       </svg>
       <div class="dxc-bar"><div></div></div>
       <button class="dxc-press">💧 按住浇水</button>
@@ -326,7 +305,7 @@ DXC.render = {
     ["pointerup", "pointerleave", "pointercancel"].forEach(ev => press.addEventListener(ev, stop));
   },
 
-  /* flip：三卡翻面。全翻开后浮现共同点；背面带显式喇叭按钮（点按钮读词，点卡片也能读） */
+  /* flip：卡片翻面。全翻开后浮现共同点；翻面后再点朗读（cfg.speak 启用时；道法 pack/friend 未开朗读） */
   flip(el, cfg) {
     el.innerHTML = `<div class="dxc-fliprow">${cfg.cards.map((c, i) => `
       <div class="dxc-fcard" data-i="${i}">
@@ -343,7 +322,7 @@ DXC.render = {
     let n = 0;
     el.querySelectorAll(".dxc-fcard").forEach((card, i) => {
       card.addEventListener("click", () => {
-        // 翻面后再点卡片 = 朗读（双保险，按钮藏在背面）
+        // 翻面后再点卡片 = 朗读（cfg.speak 启用时）
         if (card.classList.contains("dxc-flipped")) {
           readCard(card, i);
           return;
@@ -375,7 +354,7 @@ DXC.render = {
       <div class="dxc-ptip">👆 先点一张卡，再点它该去的桶</div>`;
     let sel = null, placed = 0;
     el.querySelectorAll(".dxc-pcard").forEach(card => {
-      card.addEventListener("pointerdown", () => {
+      card.addEventListener("click", () => { // click 口径与 flip/引擎一致；pointerdown 会吃滚动起手误触
         if (card.classList.contains("dxc-used")) return;
         const cur = el.querySelector(".dxc-pcard.dxc-sel");
         if (cur) cur.classList.remove("dxc-sel");
@@ -384,7 +363,7 @@ DXC.render = {
       });
     });
     el.querySelectorAll(".dxc-pbucket").forEach(bk => {
-      bk.addEventListener("pointerdown", () => {
+      bk.addEventListener("click", () => { // 同上：滚动起手不误投放
         if (!sel) return;
         const card = cfg.cards.find(c => c.id === +sel.dataset.id);
         if (card.to === +bk.dataset.i) {
@@ -407,28 +386,6 @@ DXC.render = {
       });
     });
   },
-  /* tint：一排可点图标/色球——点谁弹谁读谁（speak 引擎在则读英文词），词行同步高亮 + 中文冒泡 */
-  tint(el, cfg) {
-    el.innerHTML = `
-      <div class="dxc-trow">${cfg.items.map((it, i) =>
-        `<span class="dxc-tdot" data-i="${i}">${it.dot}<span class="dxc-tcn">${it.cn}</span></span>`).join("")}</div>
-      <div class="dxc-twords">${cfg.items.map((it, i) =>
-        `<span class="dxc-tw" data-i="${i}">${it.en}</span>`).join(" · ")}</div>
-      <div class="dxc-thint">${cfg.hint || "👆 点一下，听发音"}</div>`;
-    const hit = i => {
-      const dot = el.querySelector(`.dxc-tdot[data-i="${i}"]`), tw = el.querySelector(`.dxc-tw[data-i="${i}"]`);
-      el.querySelectorAll(".dxc-tdot.dxc-say").forEach(d => d.classList.remove("dxc-say"));
-      el.querySelectorAll(".dxc-tw.dxc-hl").forEach(w => w.classList.remove("dxc-hl"));
-      dot.classList.remove("dxc-bounce"); void dot.offsetWidth;
-      dot.classList.add("dxc-bounce", "dxc-say");
-      tw.classList.add("dxc-hl");
-      setTimeout(() => dot.classList.remove("dxc-say"), 1600);
-      if (cfg.speak !== false && typeof speak === "function") speak(cfg.items[i].en, dot);
-      DXC_STEP(i);
-    };
-    el.querySelectorAll(".dxc-tdot").forEach(d => d.addEventListener("pointerdown", () => hit(+d.dataset.i)));
-    el.querySelectorAll(".dxc-tw").forEach(w => w.addEventListener("pointerdown", () => hit(+w.dataset.i)));
-  },
 };
 
 /* ---------- 挂载：MutationObserver 盯 .dxc 占位（引擎每进关卡重写 innerHTML 都触发） ---------- */
@@ -443,7 +400,8 @@ DXC.mount = el => {
 new MutationObserver(() => {
   document.querySelectorAll(".dxc:not(.dxc-on)").forEach(el => {
     el.classList.add("dxc-on");
-    try { DXC.mount(el); } catch (e) { el.innerHTML = `<div style="color:#c26d4f;font-size:13px">组件错误：${e.message}</div>`; }
+    // 错误信息走 textContent（innerHTML 拼消息是纵深防御缺口：组件配置一旦含配置值的新错误形态即成注入点）
+    try { DXC.mount(el); } catch (e) { el.textContent = `组件错误：${e.message}`; }
   });
 }).observe(document.body, { childList: true, subtree: true });
 

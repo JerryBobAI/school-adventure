@@ -30,6 +30,16 @@ const piecePools = [...allData.matchAll(/const (D(?:\d[A-Z]|D|G)_\w+) *=/g)].map
   const dup = piecePools.filter((n, i) => piecePools.indexOf(n) !== i);
   if (dup.length) fail("资料池 const 重名（拼接会 SyntaxError）：" + dup.join(","));
 }
+// --- 拼接前静态查重（对象字面量同键/function 重声明都静默覆盖后者，构建期不拦就上线） ---
+{
+  const genNames = [...allData.matchAll(/(^|\n)  (\w+P)\s*[:(]/g)].map(m => m[2]);
+  const dupGen = genNames.filter((n, i) => genNames.indexOf(n) !== i);
+  if (dupGen.length) fail("生成器键重名（对象字面量静默覆盖，后者永不被测试）：" + dupGen.join(","));
+  const fns = [...allData.matchAll(/\bfunction\s+(\w+)\s*\(/g)].map(m => m[1]);
+  const dupFn = fns.filter((n, i) => fns.indexOf(n) !== i);
+  if (dupFn.length) fail("function 重名（重声明静默覆盖）：" + dupFn.join(","));
+}
+
 const NAMES = ["BOOKS", "LEVELS", "DGENP", ...basePools, ...piecePools];
 const sandbox = {};
 (new Function("globalThis", allData +
@@ -83,11 +93,13 @@ try {
         if (!L) { fail(`${lv} 未注册`); continue; }
         if (L.trail !== t.key) fail(`${lv}.trail=${L.trail} 回指不一致（应 ${t.key}）`);
         if (!L.lesson.care || !L.lesson.care.startsWith("小心：")) fail(`${lv} lesson 缺 care 或未以「小心：」开头`);
+        if (!L.lesson.care || L.lesson.care.length < 10 || /undefined|NaN/.test(L.lesson.care)) fail(`${lv} care 空壳/占位内容（长度<10 或含 undefined/NaN）`);
         const qz = buildQuiz(L);
         if (qz.length !== 5) fail(`${lv} quiz 应 5 题，实际 ${qz.length}`);
         for (const q of qz) {
           if (new Set(q.opts).size !== q.opts.length) fail(`${lv} 选项重复`);
           if (!q.hint || !q.hint.length) fail(`${lv} hint 空`);
+        if (q.opts.length < 3) fail(`${lv} gen/静态卷 opts<3（引擎徽章按 opts.length 自适应，2 选 1 削弱判题）`);
         }
         for (const it of L.quiz) {
           if (it.gen) continue;
@@ -135,6 +147,7 @@ try {
         if (q.type !== "choice") throw "type 不是 choice";
         if (new Set(q.opts).size !== q.opts.length) throw "选项重复 " + q.opts;
         if (!(q.ans >= 0 && q.ans < q.opts.length)) throw "ans 越界";
+        if (q.opts.length < 3) throw "opts<3（2 选 1 削弱判题）";
         if (!q.opts.every(o => typeof o === "string" && o.length)) throw "空选项";
         if (!q.hint || !q.hint.length) throw "hint 空";
         if (!q.q || !q.q.length) throw "题干空";
@@ -169,6 +182,18 @@ try {
   const orphans = [...regKeys].filter(k => !figRefs.some(r => r[2] === k));
   if (!miss) ok(`fig 对账：${figRefs.length} 个组件点位全部有注册（kind∈4 种）`);
   if (orphans.length) console.log(`  ⓘ 孤儿组件（注册未被 fig 引用）：${orphans.join(",")}`);
+}
+
+// --- 3b. 门厅对账：index.html 道法卡 data-total 与聚合后关数×3 一致（两条独立维护线，漂移会让总星条失真） ---
+{
+  const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const m = idx.match(/href="道法大冒险\.html"[^>]*data-total="(\d+)"/);
+  if (!m) fail("index.html 缺道法卡 data-total");
+  else {
+    const want = (Object.keys(LEVELS).length + Object.keys(BOOKS).length) * 3; // 数据层不含 boss（组装层每册注册 1 个），+册数=总关数
+    if (+m[1] !== want) fail(`index.html data-total=${m[1]}，聚合后 ${(Object.keys(LEVELS).length + Object.keys(BOOKS).length)} 关×3=${want} 不一致`);
+    else ok(`门厅对账：data-total=${m[1]} 与 ${(Object.keys(LEVELS).length + Object.keys(BOOKS).length)} 关×3 一致`);
+  }
 }
 
 // --- 4. 一上语义锚点（教材事实：正确项恒在语料池内） ---

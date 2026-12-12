@@ -2681,7 +2681,7 @@ function load() {
   if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }
   return s;
 }
-function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} /* 配额满/私密模式禁写：进度不落盘好过签栏/答题交互死锁（adversarial LOW） */ }
 function bookState() { if (!state.books[curBook]) state.books[curBook] = { stars: {}, weak: [], skipped: {} }; return state.books[curBook]; }
 // 跳级挑战通行标记：只解锁不给星——boss 解锁与 3 星语义都不受影响
 function skipPass(trail) { const sk = bookState().skipped; return !!(sk && sk[trail]); }
@@ -3006,7 +3006,9 @@ function onCorrect(Q) {
     fx.innerHTML = `<div class="cf-in"><div class="cf-e">${pick(ICONS.cheer)}</div><div class="cf-t">${streakWord(cur.streak)}</div><span class="cf-m">${MENTOR.icon}</span></div>`;
     card.appendChild(fx);
   }
+  const my = cur; // 会话令牌：定格期内返回地图再开新关时 cur 已整体换新，旧定时器必须失效（否则把新关 qi 从 0 推到 1，静默跳过第 1 题）
   setTimeout(() => {
+    if (cur !== my) return;
     cur.locking = false; cur.mistakesThisQ = false; cur.qi++;
     if (document.getElementById("level").style.display === "none") return; // 中途回了地图就别再切题
     showQuiz();

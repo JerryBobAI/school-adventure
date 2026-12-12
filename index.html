@@ -243,7 +243,7 @@
     }
     return s;
   }
-  function petSave(s) { localStorage.setItem(PET_KEY, JSON.stringify(s)); }
+  function petSave(s) { try { localStorage.setItem(PET_KEY, JSON.stringify(s)); } catch (e) {} /* 配额满/隐私模式：写失败静默降级，渲染交互不受影响 */ }
 
   // 纯派生状态（不写库）：假期末日作锚点——请假期内 missed 被压成 0，假期结束后从假期末日重新起算
   function petState(s, k, today) {
