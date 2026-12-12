@@ -78,6 +78,15 @@
 - **链线绝对定位**（三轮迭代的关键）：线不进 flex 流——`drawLinks(sec)` 在 `root.appendChild(sec)` **之后**量气泡布局位（`offsetTop/offsetLeft` 不受入场动画 transform 影响；未挂载元素 offset 全 0 实锤），从节点底（星星下，不穿名字文字）画到下个气泡顶，角度 `atan2(dy,dx)`（CSS rotate 从 x 轴量起）、旗线 `rotate(90deg)`；虚线用 `repeating-linear-gradient`（dash 间隔可控，斜转不断档）
 - **验证**：`/tmp/map_probe.mjs` 三视口（375/900/2000）断言（gate/node/link 计数、旧 trail-head 绝迹、摆动+转角、next 节点视口内）× 四学科全绿零 pageerror；mentor 探针四学科（🦊🦌🦉🐸）回归全绿；pet 门厅回归全绿
 
+### 视觉动效打磨波（同日；用户点名「滚动条太粗 + 整体 style 变化不明显」后补）
+
+- **滚动条**（用户第一吐槽点）：全局 `scrollbar-width:thin` + `scrollbar-color:#cbb389` 标准属性（新 Chrome Fluent thin）+ `::-webkit-scrollbar` 9px 纸棕伪元素双保险——headless Chrome 158 overlay 模式拍不到 thumb（已知限制），真机常显 classic 模式走伪元素
+- **背景纵深**：body 纯色 → 上下微渐变（#fdf7ea→#f8eeda）+ `body::after` 固定底部远山带（三座 radial 淡山 z-index:-1 垫内容下）
+- **门牌手作感**：交替微倾 ±0.4deg（nth-child even 反向）+ `gateIn` 从左弹入 stagger（`--gi` 按 trail 序 90ms）+ 双层阴影（0 4px 0 硬影 + 0 9px 20px 柔影 + 内高光）
+- **虚线流动**：`.link` 加 `flow` 动画（background-position-x 0→13px/1.3s = 虚线向线尾爬行，语义「路在延伸」；rotate 后 bg 沿元素本地 x 轴方向一致）
+- **气泡立体感**：内顶部 2px 白高光；hover 组（`@media(hover:hover)` 桌面限定免触屏粘连）：气泡上浮 3px / skipbtn 微亮提起 / btab 提起（skipbtn 补 transition）
+- **验证**：map_probe/mentor_probe × 四学科重组装全绿；pet 门厅全绿
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
