@@ -120,6 +120,22 @@
 - **未换**：★☆ 文本符号（观感干净）、← 返回箭头（字符非 emoji）、boss trail name 里的 🏆（在数据字符串里，CSS 够不着，收益低）
 - **验证**：探针全绿；截图目检顶部三 icon/锁定节点挂锁/门厅四徽章/讲解卡喇叭全过
 
+### 第五波：内容级角色 SVG 化 + 地图布局手术（同日；用户指令「尽量不用 emoji 用 SVG 画图」+ 贴英语版截图批「排版不好看，参考 kidscraft 布局」）
+
+- **四学科 mentor 动物头**（源头 MENTOR 加 `svg` 字段，狐=数学；三 build 脚本改两段式替换：icon/name 单行 replace + svg 行 `re.subn` 正则注入——旧 `mentor_old` 全行匹配串因 svg 字段失效，有 assert 兜底）：语文=小鹿（驼色+鹿角线+白鼻梁）、英语=猫头鹰（暖褐+奶油面盘+金喙）、科学=小青蛙（草绿+凸眼+腮红）；风格契约对齐狐头（viewBox 32、暖棕描边 1.8、极简几何、圆润安全区）；5 处模板 `MENTOR.icon`→`MENTOR.svg`（mface/cf-m/mface-sm×2/msay），容器选择器控尺寸（.mface 30/.cf-m 34/.mface-sm 18/msay em）；mface 保留 kxc 摇摆动画（头像活了）
+- **care 警示 SVG**：`.care::before` content:"⚠️" → 模板插 `ICONS.warn`（橙三角+叹号），`.cwarn` 绝对定位 20px；`replace('class="icon"','class="cwarn"')` 复用常量换类名
+- **地图布局手术**（借鉴 kidscraft 步骤流）：①`body::before` 四角氛围光斑（克莱因蓝/橙/绿/陶土 radial 柔斑，fixed 不随滚动，radial 自软不加 filter 省 GPU）②nodes 伪元素星星贴纸（clip-path 五角星淡金 #eecb78，奇偶段左右交替贴边避开 ±72 摆动带，纯 CSS 不进 DOM）③SX 振幅 ±52→±72（路线更蜿蜒；**msay-l 翻侧判断 52→72 同步**——振幅与翻侧阈值耦合，改一必须改二）④段间收紧（eyebrow margin 26→20、nodes gap 26→24/padding 48→44）
+- **门厅牧场去 emoji**：宠物 3 只 emoji → `PET_SVG` 动物头（与学科 MENTOR 同款保证角色一致）；🐾标题→爪印、🌙vacbtn+假期对话框→金月牙、✨地上有星星→四芒星、⭐学科计星→`UI_STAR` 金星、👛钱包→钱袋 SVG；**UI_STAR/UI_WALLET 必须置 script 顶部**（学科卡渲染循环先于牧场区执行，定义在后 = TDZ ReferenceError，实测踩坑）；三阶段成长 font-size 缩放改容器 width/height（SVG 不吃 font-size）；消息文案流 emoji（💤🎶✨🌙 提示句）与 h1 🎒 保留（内容语义）
+- **保留区定性**：81 关隐喻 icon（🥕🍎📦 题目内容，300+ 手工 SVG 不现实）与文案流 emoji 保留——UI 件/角色/庆祝全 SVG 化收口
+- **验证**：数学/英语 map_probe 三视口全绿、mentor_probe 答题链全绿（streak 文案 `${MENTOR.name}` 变量化，四学科角色一致）、index 牧场对话框探针（svg:true）；截图目检四只动物头圆润无吓人感、光斑氛围/贴纸/大摆动蜿蜒感到位
+
+### 第五波返工：动物头撤退 + 节点卡片化 + UI 骨架 emoji 清理（同日；用户三连反馈「画的还没 emoji 好看」「布局怎么还没改」「框中框奇怪」）
+
+- **动物头 SVG 撤退**（用户裁决：自绘狐/鹿/鸮小尺寸细节糊、鹿角不可见，不如 emoji）：源头 MENTOR 删 svg 字段回单行 emoji、5 处模板回 `MENTOR.icon`、4 条 svg 尺寸 CSS 删；三脚本两段式替换回旧单行（`/tmp/mentor_revert.py` 正则批量反做）；index PET_META/PET_SVG/模板/CSS 同步回 emoji。**教训：复杂角色脸（有物种特征的动物头）手绘 SVG 小尺寸辨识度劣于系统 emoji，别硬画；简单几何件（喇叭/月亮/挂锁/旗）SVG 化照旧**
+- **地图节点卡片化**（两次「布局没改」批评的根治——氛围级微调用户看不到，动了结构）：node 从 96px 竖直小气泡改 **340px 横排步骤卡**（icon 块左 48px + 名字/星右 + 当前站指引 pill），kidscraft 步骤流语言；**摆动重设计**：inline `--sxr`（方向 ±1/0）× CSS `--amp`（振幅，宽屏 72px/窄屏 ≤520px 30px）——JS 管方向 CSS 管振幅，窄屏卡片宽不再溢出；next 指引弃 msay 旁挂气泡（宽卡+摆动+气泡在 640 容器必溢出）改**卡内 `.gopill`** 金 pill（mentor emoji+文案）；drawLinks 改卡底中点→下卡顶中点；locked 卡弱化半透明、done 主题色边+淡染底、next 金边+icon 呼吸；**框中框修复**（用户截图批）：bubble 去边框/投影改 `color-mix(var(--tc) 9%, #fff)` 淡染底融进卡片；name nowrap+ellipsis 兜底
+- **UI 骨架 emoji 清理**（用户划界：「隐喻 emoji 没问题，UI 的 emoji 尽量不用」）：h1 五处 hero emoji 删（🏔️🏯🌍🔬🎒，hero 双色染色已够精神，不引入新手绘风险）；lvTitle「🎯复习时刻/⚡跳级挑战」、复习按钮、index MOOD_TXT「💤」、petMsg 三条（🎶✨🌙）全去 emoji 纯文字化；三脚本 h1 replace 匹配串同步去 emoji
+- **探针同步**：map_probe `--sx`→`--sxr`、swings 阈值 3→2 档（英语版 12 短段每段 SR 重置，全图只出 -1/0 两档）；验证全绿后目检 next 卡单层盒感/index 牧场 emoji 回归
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
