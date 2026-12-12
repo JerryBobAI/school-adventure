@@ -4,13 +4,19 @@
 片段协议（src/df_book_spec.md）：每个 df_book_<册>.js 单文件两节，
   §1 数据层（资料池/BOOKS/DGENP/LEVELS）拼进 data 段，
   §2 组件层（DXC 配置）拼进 comp 段。
-§2 的整包 Object.assign(DXC, { flip: {...} }) 会被 transform_comp 转成按 kind 分发的
-IIFE（for kk of keys → Object.assign(DXC[kk], ...)）——kind 级 assign 会整包替换
-注册表冲掉其他册组件（2026-12-12 科学版一下册实锤），转换后原对象文本零改动。
+§2 只允许 per-kind 形态（DXC.flip = {...}）：spec 明文禁止整包 Object.assign(DXC, {...})
+（kind 级 assign 会整包替换注册表冲掉其他册组件，2026-12-12 科学版一下册实锤），
+组装层不再转换，直接断言不残留（违规在构建期硬失败）。
 读本册 dfd/dfg 不参与年级聚合，df_aggregate.js 的排序块把它们保序垫底。
 """
 import os
 import re
+
+
+def replace1(s, old, new, ctx):
+    """head 段专用替换：恰好 1 处才动，防上游改文案后静默落空（adversarial 实证：改 title 后 build 仍打 OK，产物携带数学品牌）。"""
+    assert s.count(old) == 1, f"{ctx}: 待替换文本应恰好 1 处，实际 {s.count(old)}（上游文案变了？同步本脚本）"
+    return s.replace(old, new)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
@@ -28,46 +34,6 @@ def split_piece(bk):
     return s1, S2_ANCHOR + s2
 
 
-def transform_comp(text):
-    """把整包 Object.assign(DXC, {...}) 转成按 kind 分发；per-kind 形态原样保留。"""
-    marker = "Object.assign(DXC, {"
-    out, i = [], 0
-    while True:
-        j = text.find(marker, i)
-        if j < 0:
-            out.append(text[i:])
-            break
-        out.append(text[i:j])
-        # 括号配平扫描（跳过字符串字面量），找配平的 "}" 与紧随的 ");"
-        k, depth, in_str = j + len(marker) - 1, 0, None
-        close_at = None
-        while k < len(text):
-            c = text[k]
-            if in_str:
-                if c == "\\":
-                    k += 1
-                elif c == in_str:
-                    in_str = None
-            elif c in "'\"`":
-                in_str = c
-            elif c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    m = re.match(r"\}\s*\)\s*;", text[k:])
-                    assert m, "整包 assign 结尾不是 });"
-                    close_at = k
-                    break
-            k += 1
-        assert close_at is not None, "整包 assign 括号不配平"
-        inner = text[j + len(marker):close_at]
-        out.append(";(function(){ const __add = {" + inner +
-                   "}; for (const kk of Object.keys(__add)) Object.assign(DXC[kk], __add[kk]); })();")
-        i = close_at + re.match(r"\}\s*\)\s*;", text[close_at:]).end()
-    return "".join(out)
-
-
 html = open(SRC).read()
 data = open(DATA).read()
 comp = open(os.path.join(_HERE, "df_components.js")).read()
@@ -77,24 +43,34 @@ data += "\n" + "\n".join(s1 for s1, _ in pieces)
 # 年级聚合：12 教材册片段 → 6 个年级入口（df1~df6，每册 6 线 + boss）——与数学/语文/英语/科学 6 tab 对齐；
 # 读本册 dfd/dfg 由聚合尾部的排序块保序垫底
 data += "\n" + open(os.path.join(_HERE, "df_aggregate.js")).read()
-comp += "\n" + "\n".join(transform_comp(s2) for _, s2 in pieces)
+comp += "\n" + "\n".join(s2 for _, s2 in pieces)
+# spec 禁令构建期把关：整包 assign（任意空格变体）不得出现在组件层——残留即静默冲掉其他册组件
+for marker in ("Object.assign(DXC, {", "Object.assign(DXC,{"):
+    assert marker not in comp, f"组件层残留整包 assign（spec 禁止，会冲掉其他册组件）：{marker}"
 
 lines = html.split("\n")
 
-# --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案 ---
+# --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案（replace1 断言恰好 1 处，防静默落空） ---
 head = "\n".join(lines[:next(i for i, l in enumerate(lines) if l.strip() == "<script>")])
-head = head.replace("<title>数学大冒险 · 小学</title>", "<title>道法大冒险 · 一到六年级</title>")
-head = head.replace('<h1>数学<span class="hh">大冒险</span></h1>', '<h1>道法<span class="hh">大冒险</span></h1>')
-head = head.replace(
+head = replace1(head, "<title>数学大冒险 · 小学</title>", "<title>道法大冒险 · 一到六年级</title>", "title")
+head = replace1(head, '<h1>数学<span class="hh">大冒险</span></h1>', '<h1>道法<span class="hh">大冒险</span></h1>', "h1")
+head = replace1(head,
     "题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。",
-    "题目每次不同：</b>情境判断题由随机生成器现场出题（每次玩的情境和例子都不一样），道理题选项顺序打乱——孩子背不住答案，只能真会。")
-head = head.replace(
+    "题目每次不同：</b>情境判断题由随机生成器现场出题（每次玩的情境和例子都不一样），道理题选项顺序打乱——孩子背不住答案，只能真会。", "长句1")
+head = replace1(head,
     "说理题（为什么……）是掌握分水岭",
-    "「为什么不能这样做/该怎么做」类说理题是掌握分水岭")
+    "「为什么不能这样做/该怎么做」类说理题是掌握分水岭", "长句2")
+# 道法聚合后 8 册 tab（df1~df6 + 两读本）→ 骨架 .booktabs 固定 3 列会 3+3+2 孤行，覆盖为 4 列 2×4（组装层改样式是该管道既有手法）
+assert head.count("</style>") == 1
+head = head.replace("</style>",
+    "/* 道法 8 册 tab：覆盖骨架 3 列（3+3+2 孤行）为 2×4 */\n  .booktabs { grid-template-columns:repeat(4,1fr); max-width:640px; }\n</style>")
 
 # --- 2. 引擎（「状态」注释头 → renderTabs 尾行，标记切位）：改学科耦合 ---
 i0 = next(i for i, l in enumerate(lines) if l.strip() == "/* ================= 状态 ================= */")
-i1 = max(i for i, l in enumerate(lines) if l.rstrip().endswith("renderTabs(); renderTrailsBox();"))
+_tail = "renderTabs(); renderTrailsBox();"
+_tail_hits = [i for i, l in enumerate(lines) if l.rstrip().endswith(_tail)]
+assert len(_tail_hits) == 3, f"引擎切片尾标应恰 3 处（goHome/reset/init），实际 {len(_tail_hits)}——上游结构变了，人工核对切片位"
+i1 = max(_tail_hits)
 assert i0 < i1
 engine = "\n" + "\n".join(lines[i0:i1 + 1])
 assert engine.endswith("renderTabs(); renderTrailsBox();"), engine[-80:]
@@ -104,12 +80,20 @@ engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "df_v1";
 mentor_old = 'const MENTOR = { icon: "🦊", name: "小狐狸" };'
 assert engine.count(mentor_old) == 1, "MENTOR 定义行应恰好 1 处"
 engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🐼", name: "小熊猫" };')
-# 旧版存档：道法首版无历史存档要迁（无 kx 式 MK 表）——只保留缺册补全防 totalStars 踩空
-# （Arc file:// 首开白屏同族：旧档 books 键少于 BOOKS 时必须补齐）
+# 旧版存档：道法首版无历史存档要迁（无 kx 式 MK 表）——补册并整体归一化防 totalStars 踩空
+# （Arc file:// 首开白屏同族：adversarial 实证缺 stars/字符串条目/books 非对象三种畸形档均 TypeError 白屏，
+#  只挡缺键不够——条目形状与字段类型一并归一；有进度册只补缺字段不重置）
 old_v2ret = '  if (v2 && v2.books) return v2;'
 assert engine.count(old_v2ret) == 1
 engine = engine.replace(old_v2ret, '''  if (v2 && v2.books) {
-    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [] };
+    if (typeof v2.books !== "object" || Array.isArray(v2.books)) v2.books = {};
+    for (const b of Object.keys(BOOKS)) {
+      let st = v2.books[b];
+      if (!st || typeof st !== "object" || !st.stars || typeof st.stars !== "object" || Array.isArray(st.stars))
+        st = v2.books[b] = { stars: {}, weak: [], skipped: {} };
+      if (!Array.isArray(st.weak)) st.weak = [];
+      if (!st.skipped || typeof st.skipped !== "object" || Array.isArray(st.skipped)) st.skipped = {};
+    }
     return v2;
   }''')
 assert 'const s = { lastBook: "g2", books: {} };' in engine
