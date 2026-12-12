@@ -53,9 +53,10 @@
   .wallet { margin-left:auto; font-size:13px; font-weight:700; color:var(--gold); background:color-mix(in srgb, var(--gold) 12%, #fff); border-radius:999px; padding:3px 10px; }
   .vacbtn { border:none; background:#fffdf7; font-size:15px; cursor:pointer; padding:5px 11px; border-radius:9999px; box-shadow:0 2px 0 #e3d3a8; transition:transform .12s; }
   .vacbtn:active { transform:translateY(1px); box-shadow:0 1px 0 #e3d3a8; }
-  .rpets { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:12px; margin-top:10px; } /* 自适应列数：5 只宠物宽屏一排、窄屏 3+2 拉伸，末行不空格；gap 12px 是 5 列小卡的呼吸缝（8px 是 3 大卡时代遗留，5 列后贴在一起） */
+  .rpets { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:12px; } /* 一行恒 3 张、末行居中：5 列密排时淡色卡连成一片（用户两轮反馈「挨一起」），回到 3 列大卡+16px 缝与学科卡区同语言 */
   .pet {
     border:none; background:color-mix(in srgb, var(--pc) 10%, #fff); border-radius:16px;
+    flex:0 1 calc((100% - 32px)/3); /* 一行恒 3 张：basis 含 2×16px 缝扣除，末行由容器 justify-content:center 居中 */
     padding:12px 4px 9px; cursor:pointer; font-family:inherit;
     display:flex; flex-direction:column; align-items:center; gap:3px;
   }
@@ -186,6 +187,9 @@
       <div class="pdialog" id="pdialog"></div>
     </div>
   <script>
+  // 门厅是入口页：禁用浏览器滚动位置恢复，每次打开回顶部（刷新恢复会把页面停在尴尬中间态——总星条半截悬在视口顶，2026-12-13 用户反馈）
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  addEventListener("load", () => scrollTo(0, 0));
   // UI 计数符号 SVG（去 emoji 化：金星/零钱包，与学科页 ICONS 同族纸艺语言；置顶防 TDZ——学科卡渲染先于牧场区执行）
   const UI_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-0.15em"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z" fill="#ffc93c" stroke="#e0a52e" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   const UI_WALLET = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-0.15em"><path d="M9.5 6.5h5l2-2.5h-9z" fill="#c9962e"/><path d="M12 21c-4.4 0-7.5-2.8-7.5-6.6C4.5 10.6 7.6 8 12 8s7.5 2.6 7.5 6.4c0 3.8-3.1 6.6-7.5 6.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7"/><circle cx="12" cy="14.5" r="1.2" fill="#c9962e"/></svg>`;
