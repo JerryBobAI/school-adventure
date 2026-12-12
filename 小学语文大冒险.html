@@ -100,9 +100,17 @@
   .pathend svg { width:100%; height:100%; display:block; }
   .pathend .flag { transform-box:fill-box; transform-origin:left center; animation:flagWave 1.6s ease-in-out infinite; }
   @keyframes flagWave { 0%,100% { transform:skewY(-4deg) scaleX(1); } 50% { transform:skewY(4deg) scaleX(.92); } }
+  .trail.boss .pathend { animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards, floatY 5s ease-in-out 1.3s infinite; animation-delay:calc(var(--i)*70ms), 1.3s; } /* 毕业旗轻漂浮（kidscraft float 语言；普通旗不动，克制） */
+  /* mentor 地图开口（角色驱动）：next 节点旁白色对话气泡 + 轻漂浮；--sx 右摆节点气泡翻到左侧防窄屏溢出 */
+  .node .msay { position:absolute; top:-6px; left:calc(100% + 10px); width:max-content; max-width:150px; background:var(--card); border-radius:4px 16px 16px 16px; padding:7px 12px; font-size:13px; font-weight:700; color:var(--sub); box-shadow:0 3px 0 rgba(74,59,42,.12), 0 6px 16px rgba(74,59,42,.10); z-index:2; pointer-events:none; animation:msayIn .5s cubic-bezier(.34,1.45,.64,1) .55s backwards, floatY 5s ease-in-out 1.2s infinite; }
+  .node .msay::before { content:""; position:absolute; left:-6px; top:16px; border:6px solid transparent; border-right-color:var(--card); border-left:none; }
+  .node .msay.msay-l { left:auto; right:calc(100% + 10px); border-radius:16px 4px 16px 16px; }
+  .node .msay.msay-l::before { left:auto; right:-6px; border-left-color:var(--card); border-right:none; }
+  @keyframes msayIn { from { opacity:0; transform:translateY(8px) scale(.85); } }
+  @keyframes floatY { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
 
   /* 家长面板：地图右上角 icon 入口（与门厅左上角对称），点开是浮窗对话框 */
-  .parentbtn { position:fixed; top:12px; right:max(12px, calc(50% - 360px)); z-index:5; background:#f4ead7; border:none; border-radius:12px; padding:9px 12px; font-size:17px; font-family:inherit; cursor:pointer; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区右上角（720px 档） */
+  .parentbtn { position:fixed; top:12px; right:max(12px, calc(50% - 360px)); z-index:5; background:#f4ead7; border:none; border-radius:9999px; padding:9px 14px; font-size:17px; font-family:inherit; cursor:pointer; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区右上角（720px 档） */
   .parentmask { position:fixed; inset:0; z-index:20; background:rgba(74,59,42,.45); display:none; align-items:center; justify-content:center; padding:18px; }
   .parentmask.open { display:flex; }
   .parentdlg { background:var(--card); border-radius:22px; width:100%; max-width:560px; max-height:82vh; overflow-y:auto; padding:16px 20px 20px; box-shadow:0 14px 44px rgba(74,59,42,.35); animation:dlgIn .28s cubic-bezier(.34,1.45,.64,1); }
@@ -121,15 +129,15 @@
   .hcell.h1 { background:#ffedd6; color:#b26a00; }
   .hcell.h0 { background:#f2ede2; color:#b0a48d; }
   .hw { position:absolute; top:-8px; right:-8px; background:#d9482e; color:#fff; font-style:normal; font-size:10.5px; font-weight:700; border-radius:999px; padding:1px 5.5px; line-height:1.4; }
-  .resetbtn { margin-top:10px; background:#fdeaea; color:var(--red); border:none; border-radius:10px; padding:8px 14px; font-size:14px; font-family:inherit; }
+  .resetbtn { margin-top:10px; background:#fdeaea; color:var(--red); border:none; border-radius:9999px; padding:8px 16px; font-size:14px; font-family:inherit; }
 
   /* ---------- 关卡 ---------- */
   #level { flex:1; display:none; flex-direction:column; overflow:hidden; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:var(--card); box-shadow:0 2px 6px rgba(74,59,42,.08); flex:none; margin:10px 12px 0; border-radius:18px; }
   .top .t1 { font-weight:700; font-size:18px; }
   .top .t2 { color:var(--sub); font-size:13px; }
-  .backbtn { background:#f4ead7; border:none; border-radius:12px; padding:9px 14px; font-size:16px; font-family:inherit; color:var(--ink); }
-  .homebtn { position:fixed; top:12px; left:max(12px, calc(50% - 360px)); z-index:5; display:inline-flex; align-items:center; gap:5px; background:#f4ead7; border-radius:12px; padding:9px 14px; font-size:16px; font-family:inherit; color:var(--ink); text-decoration:none; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区左上角（720px 档），不贴视口死边 */
+  .backbtn { background:#f4ead7; border:none; border-radius:9999px; padding:9px 16px; font-size:16px; font-family:inherit; color:var(--ink); }
+  .homebtn { position:fixed; top:12px; left:max(12px, calc(50% - 360px)); z-index:5; display:inline-flex; align-items:center; gap:5px; background:#f4ead7; border-radius:9999px; padding:9px 16px; font-size:16px; font-family:inherit; color:var(--ink); text-decoration:none; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区左上角（720px 档），不贴视口死边 */
   .stage { flex:1; overflow-y:auto; padding:18px 16px 30px; }
   .lesson-card { background:var(--card); border-radius:24px 20px 26px 22px / 22px 26px 20px 24px; padding:16px 18px 20px; box-shadow:0 3px 12px rgba(74,59,42,.1); animation:cardIn .5s cubic-bezier(.34,1.4,.64,1); transform-origin:50% 0; }
   @keyframes cardIn { from { transform:scale(.62) rotate(-2.5deg); opacity:0; } }
@@ -180,7 +188,7 @@
   @keyframes cfpop { from { transform:scale(.45); opacity:0; } }
   .qrow { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; }
   .qtext { font-size:20px; font-weight:600; line-height:1.6; flex:1; }
-  .speakbtn { flex:0 0 44px; height:44px; border:none; border-radius:14px; background:var(--cream,#f6ead8); font-size:22px; cursor:pointer; transition:transform .12s; box-shadow:0 3px 0 #d9c9a8; }
+  .speakbtn { flex:0 0 44px; height:44px; border:none; border-radius:9999px; background:var(--cream,#f6ead8); font-size:22px; cursor:pointer; transition:transform .12s; box-shadow:0 3px 0 #d9c9a8; }
   .speakbtn:active { transform:translateY(2px) scale(.92); box-shadow:0 1px 0 #d9c9a8; }
   .speakbtn.speaking { animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 50% { transform:scale(1.12); opacity:.7; } }
@@ -188,7 +196,7 @@
   .choices { display:flex; flex-direction:column; gap:11px; }
   .choice { border:2.5px solid var(--line); background:#fffdf7; border-radius:15px; padding:13px 15px; font-size:18.5px; font-family:inherit; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .15s, transform .1s, box-shadow .1s; box-shadow:0 3px 0 #d9c9a8; }
   .choice:active { transform:translateY(2px) scale(.99); box-shadow:0 1px 0 #d9c9a8; }
-  .choice .abc { display:inline-block; width:28px; height:28px; line-height:28px; text-align:center; background:var(--line); border-radius:9px; margin-right:10px; font-size:15px; font-weight:700; }
+  .choice .abc { display:inline-block; width:30px; height:22px; line-height:22px; text-align:center; background:var(--line); border-radius:9999px; margin-right:10px; font-size:14px; font-weight:700; vertical-align:middle; }
   .ansline { display:flex; align-items:center; gap:10px; margin:6px 0 12px; font-size:19px; }
   .ansbox { min-width:76px; height:46px; border:2.5px dashed var(--gold); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; background:#fffdf7; padding:0 12px; }
   .numrow { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:6px; }
@@ -2617,7 +2625,7 @@ function renderTrailsBox() {
       const cls = !un ? "locked" : (s >= 3 ? "done" : (s >= 1 ? "" : "next"));
       const starTxt = un ? ("★".repeat(s) + "☆".repeat(3 - s)) : "";
       html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};--sx:${SX[i % 6]}px">
-        ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span>` : ""}
+        ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span><span class='msay${SX[i % 6] === 52 ? " msay-l" : ""}'>${MENTOR.icon} ${LEVELS[k].boss ? "去毕业大阅兵！" : "今天去哪一站？"}</span>` : ""}
         <span class="bubble">${un ? L.icon : "🔒"}</span>
         <span class="name">${L.name}</span>
         <span class="stars">${starTxt}</span>
