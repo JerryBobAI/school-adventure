@@ -50,7 +50,8 @@
   .rhead { display:flex; align-items:center; gap:10px; }
   .rtitle { font-weight:700; font-size:16px; }
   .wallet { margin-left:auto; font-size:13px; font-weight:700; color:var(--gold); background:color-mix(in srgb, var(--gold) 12%, #fff); border-radius:999px; padding:3px 10px; }
-  .vacbtn { border:none; background:none; font-size:17px; cursor:pointer; padding:2px 3px; }
+  .vacbtn { border:none; background:#fffdf7; font-size:15px; cursor:pointer; padding:5px 11px; border-radius:9999px; box-shadow:0 2px 0 #e3d3a8; transition:transform .12s; }
+  .vacbtn:active { transform:translateY(1px); box-shadow:0 1px 0 #e3d3a8; }
   .rpets { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
   .pet {
     border:none; background:color-mix(in srgb, var(--pc) 10%, #fff); border-radius:16px;
@@ -85,9 +86,10 @@
   .sbar { height:10px; background:#efe6d2; border-radius:999px; margin:12px 8px 4px; overflow:hidden; }
   .sbar i { display:block; height:100%; background:linear-gradient(90deg,#b9e0a5,var(--green)); border-radius:999px; transition:width .3s; }
   .pdnote { font-size:12px; color:var(--sub); margin-top:2px; }
-  .pdbtn { display:block; width:100%; margin-top:14px; border:none; background:var(--pc); color:#fff; font-size:16px; font-weight:700; font-family:inherit; border-radius:14px; padding:11px; cursor:pointer; }
-  .pdbtn:active { transform:scale(.97); }
-  .pdbtn:disabled { background:#d8cdb8; color:#fff; }
+  .pdbtn { display:block; width:100%; margin-top:14px; border:none; background:var(--pc); color:#fff; font-size:16px; font-weight:700; font-family:inherit; border-radius:9999px; padding:11px; cursor:pointer; box-shadow:0 3px 0 rgba(74,59,42,.16); transition:transform .12s, box-shadow .12s, filter .12s; }
+  .pdbtn:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(74,59,42,.16); }
+  @media (hover:hover) { .pdbtn:not(:disabled):hover { filter:brightness(1.05); transform:translateY(-1px); } }
+  .pdbtn:disabled { background:#eae0cd; color:#9a8c74; box-shadow:none; cursor:default; }
   .pdbtn.alt { background:#fff; color:var(--ink); border:2px solid var(--line); font-size:14px; padding:9px; margin-top:9px; }
   .pdrow { display:flex; gap:8px; margin-top:14px; }
   .pdrow .pdbtn { margin-top:0; font-size:14px; padding:10px; }
