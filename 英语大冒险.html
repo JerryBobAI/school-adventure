@@ -142,6 +142,7 @@
   .top .t1 { font-weight:700; font-size:18px; }
   .top .t2 { color:var(--sub); font-size:13px; }
   .backbtn { background:#fffdf7; border:none; border-radius:9999px; padding:9px 16px; font-size:16px; font-family:inherit; color:var(--ink); box-shadow:0 3px 0 #e3d3a8, 0 8px 18px -8px rgba(74,59,42,.22); }
+  .icon { width:1.15em; height:1.15em; vertical-align:-0.18em; } /* 自绘 SVG 图标基类：em 缩放随字号，纸艺描边语言 */
   .homebtn { position:fixed; top:12px; left:max(12px, calc(50% - 360px)); z-index:5; display:inline-flex; align-items:center; gap:5px; background:#fffdf7; border-radius:9999px; padding:9px 16px; font-size:16px; font-family:inherit; color:var(--ink); text-decoration:none; box-shadow:0 3px 0 #e3d3a8, 0 8px 18px -8px rgba(74,59,42,.22); transition:transform .15s, box-shadow .15s; } /* 对齐 #app 内容区左上角（720px 档），不贴视口死边 */
   .stage { flex:1; overflow-y:auto; padding:18px 16px 30px; }
   .lesson-card { background:var(--card); border-radius:24px 20px 26px 22px / 22px 26px 20px 24px; padding:16px 18px 20px; box-shadow:0 3px 12px rgba(74,59,42,.1); animation:cardIn .5s cubic-bezier(.34,1.4,.64,1); transform-origin:50% 0; }
@@ -247,16 +248,16 @@
 <body>
 <div id="app">
   <div id="home">
-    <a class="homebtn" href="index.html">🏠 门厅</a>
+    <a class="homebtn" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.5 12 4.8l7.5 6.7" fill="none" stroke="#a5825a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 10.6v7.9c0 .9.7 1.6 1.6 1.6h7.2c.9 0 1.6-.7 1.6-1.6v-7.9" fill="#f6d693" stroke="#a5825a" stroke-width="2.2" stroke-linejoin="round"/><rect x="10.2" y="14.2" width="3.6" height="5.9" rx="1.1" fill="#fffdf7" stroke="#a5825a" stroke-width="1.8"/></svg>门厅</a>
     <div class="hero">
       <div class="hero-eyebrow">每天闯一关 · 星星装满袋</div>
       <h1>🌍 英语<span class="hh">大冒险</span></h1>
-      <div class="starbar">⭐ <span id="starTotal">0</span> <span style="color:var(--sub);font-weight:400">颗星星</span></div>
+      <div class="starbar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#e3a92e' stroke-width='1.4' stroke-linejoin='round'/></svg> <span id="starTotal">0</span> <span style="color:var(--sub);font-weight:400">颗星星</span></div>
     </div>
     <div class="booktabs" id="bookTabs"></div>
     <button class="bigbtn" id="goReviewMap" style="display:none;background:linear-gradient(135deg,#e8734a,#d97706)">🎯 复习 1 道错题</button>
     <div id="trails"></div>
-    <button class="parentbtn" id="parentBtn" title="家长面板" aria-label="家长面板">👨‍👩‍👧</button>
+    <button class="parentbtn" id="parentBtn" title="家长面板" aria-label="家长面板"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.2" r="3.4" fill="#f6d693" stroke="#a5825a" stroke-width="2"/><path d="M3.2 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6" fill="#f6d693" stroke="#a5825a" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="10.8" r="2.5" fill="#fffdf7" stroke="#a5825a" stroke-width="1.9"/><path d="M13.9 19.5c.2-2.6 1.7-4.3 3.1-4.3 1.9 0 3.6 1.8 3.8 4.3" fill="none" stroke="#a5825a" stroke-width="1.9" stroke-linecap="round"/></svg></button>
     <div class="parentmask" id="parentMask">
       <div class="parentdlg">
         <div class="dhead"><b>👨‍👩‍👧 家长面板</b><button class="dclose" id="parentClose" aria-label="关闭">✕</button></div>
@@ -2032,7 +2033,7 @@ function renderTrailsBox() {
     sec.style.setProperty("--tc", t.color);
     // 一条主路：节点沿中线左右摆（往返序列避免大跳），段尾旗收口；链线渲染后按气泡布局位补画
     const sk = !t.boss && skipPass(t.key);
-    let html = `<div class="eyebrow" style="--gi:${ti}">${t.boss ? "最终站" : `第 ${ti + 1} 站`}</div><div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
+    let html = `<div class="eyebrow" style="--gi:${ti}">${t.boss ? "最终站" : `第 ${ti + 1} 站`}</div><div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? ICONS.bolt + "已解锁全线" : ICONS.bolt + "跳级挑战"}</button>`}</div>`;
     if (t.note) html += `<div class="trail-note">${t.note}</div>`;
     html += `<div class="nodes">`;
     const SX = [-52, 0, 52, 52, 0, -52]; // 往返摆动：相邻差恒 ≤52px，虚线坡度均匀
@@ -2042,7 +2043,7 @@ function renderTrailsBox() {
       const starTxt = un ? ("★".repeat(s) + "☆".repeat(3 - s)) : "";
       html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};--sx:${SX[i % 6]}px">
         ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span><span class='msay${SX[i % 6] === 52 ? " msay-l" : ""}'>${MENTOR.icon} ${LEVELS[k].boss ? "去毕业大阅兵！" : "今天去哪一站？"}</span>` : ""}
-        <span class="bubble">${un ? L.icon : "🔒"}</span>
+        <span class="bubble">${un ? L.icon : ICONS.lock}</span>
         <span class="name">${L.name}</span>
         <span class="stars">${starTxt}</span>
       </button>`;
@@ -2165,7 +2166,7 @@ function showLesson() {
     <div class="lesson-hero"><span class="hicon">${L.icon}</span></div>
     <div style="text-align:center"><span class="tag">${L.lesson.tag}</span></div>
     <h2>${L.lesson.title}</h2>
-    <div class="lesson-mentor"><span class="mface" title="${MENTOR.name}">${MENTOR.icon}</span><div class="say">${L.lesson.say}</div><button class="speakbtn" id="lsSpeak" title="读讲解">🔊</button></div>
+    <div class="lesson-mentor"><span class="mface" title="${MENTOR.name}">${MENTOR.icon}</span><div class="say">${L.lesson.say}</div><button class="speakbtn" id="lsSpeak" title="读讲解">${ICONS.speak}</button></div>
     ${L.lesson.fig ? `<div class="lfig">${L.lesson.fig}</div>` : ""}
     ${demoHtml}
     <div class="care">${L.lesson.care}</div>
@@ -2213,9 +2214,9 @@ function showQuiz() {
   const Q = cur.quiz[cur.qi];
   const st = document.getElementById("stage");
   st.innerHTML = `
-    <div class="quizhead"><span class="prog">${cur.isChallenge ? "⚡ 跳级挑战" : cur.isReview ? "🎯 复习时刻" : `第 ${cur.qi + 1} 题 / 共 ${cur.quiz.length} 题`}</span><span class="prog">⭐ ${cur.correctCount}</span></div>
+    <div class="quizhead"><span class="prog">${cur.isChallenge ? "⚡ 跳级挑战" : cur.isReview ? "🎯 复习时刻" : `第 ${cur.qi + 1} 题 / 共 ${cur.quiz.length} 题`}</span><span class="prog">${ICONS.star} ${cur.correctCount}</span></div>
     <div class="qcard">
-      <div class="qrow"><div class="qtext">${Q.q}</div><button class="speakbtn" id="speakBtn" title="读题">🔊</button></div>
+      <div class="qrow"><div class="qtext">${Q.q}</div><button class="speakbtn" id="speakBtn" title="读题">${ICONS.speak}</button></div>
       ${Q.fig ? Q.fig : ""}
       ${Q.type === "choice" ? renderChoices(Q) : renderNums(Q)}
     </div>`;
@@ -2277,6 +2278,13 @@ function answerNum(Q, v) {
 }
 /* 三步法测验内核 */
 const MENTOR = { icon: "🦉", name: "猫头鹰" }; // 学科导师（组装层按学科替换：语文🦌/英语🦉/科学🐸）
+/* 系统级 UI 图标（自绘 SVG 纸艺语言：棕描边+暖填充+圆角线条）；内容级 emoji（关卡隐喻/mentor/宠物）保留 */
+const ICONS = {
+  speak: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6v4.8h3.2l4.6 3.9V5.7L7.2 9.6H4z" fill="#f6d693" stroke="#a5825a" stroke-width="2" stroke-linejoin="round"/><path d="M15.3 9.2c1.3 1.5 1.3 4.1 0 5.6" fill="none" stroke="#a5825a" stroke-width="2" stroke-linecap="round"/><path d="M18 7.2c2.2 2.6 2.2 6.9 0 9.5" fill="none" stroke="#a5825a" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bolt: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.8 5.8 13.1h4.3L9.6 21.2 18.2 9.9h-4.6l-.4-7.1z" fill="#ffc93c" stroke="#e3a92e" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  lock: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="10.4" width="12.8" height="9.6" rx="2.6" fill="#cbb896" stroke="#a5825a" stroke-width="2"/><path d="M8.6 10.4V8.2a3.4 3.4 0 0 1 6.8 0v2.2" fill="none" stroke="#a5825a" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.5" fill="#7a6a52"/><rect x="11.3" y="14.6" width="1.4" height="2.6" rx=".7" fill="#7a6a52"/></svg>`,
+  star: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#e3a92e' stroke-width='1.4' stroke-linejoin='round'/></svg>`,
+};
 const CORRECT_WORDS = ["答对了！", "真棒！", "太厉害了！", "没错，就是它！", "漂亮！"];
 function streakWord(n) { // 连对里程碑：与 mentor 名一起喊出来
   if (n >= 3 && n % 3 === 0) return `${n} 连对！${MENTOR.name}都跳起来了！`;
