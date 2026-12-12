@@ -87,6 +87,15 @@
 - **气泡立体感**：内顶部 2px 白高光；hover 组（`@media(hover:hover)` 桌面限定免触屏粘连）：气泡上浮 3px / skipbtn 微亮提起 / btab 提起（skipbtn 补 transition）
 - **验证**：map_probe/mentor_probe × 四学科重组装全绿；pet 门厅全绿
 
+### kidscraftai.com 风格借鉴三件套（同日；REA 静态解剖后用户拍板「134 先来」= eyebrow/pill/有色投影）
+
+- **来源**：/reverse-engineer-anything 逆向 kidscraftai.com（curl HTML/CSS + headless 截图 + CSS token 蒸馏，证据 /tmp/kidscraft-site/ + kc_top/kc_full.png）；其设计语言=米底藏蓝、圆胖标题、pill 全圆、**有色投影**（shadow-pop 橙 45% 透明大半径柔光）、eyebrow 橙色字距小标签、全站仅 float+marquee 两个 keyframes
+- **① eyebrow 小标签**：`.eyebrow`（11px/800/字距 .28em/橙 #c98a2e）门牌上方「第 N 站」，boss 段「最终站」；与 gate 共用 gateIn stagger 动画；讲解卡 `.tag` 绿底→淡橙底+字距（统一橙色小标签语言）
+- **③ pill 全圆语言**：skipbtn 圆角 10px→9999px（padding 微调 4/11）；年级 tab 星数 `.bs` 裸字→白底 pill（on 态透白 .18）
+- **④ 有色投影**：gate 柔光层棕灰→`color-mix(var(--tc) 26%)` 主题色染色（与描边同源，shadow-pop 哲学）；bigbtn 硬边立体保留 + 叠 `0 14px 26px -12px var(--green) 60%` 柔光——纸艺硬边身份与 pop 柔光并存
+- **未采纳**：跑马灯/波浪弧（纵向卷轴语义不符+纸艺易土）、星星行加 pill（进度指示非分类标签，克制）
+- **验证**：map_probe 四学科全绿（swings:false 为英语/科学每段 2 节点存量形态，--sx 恰好两值，非回归）；mentor_probe 答题链全通；滚底截图确认 boss「最终站」+ 金门牌淡金柔光
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
