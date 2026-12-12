@@ -98,6 +98,10 @@ engine = "\n" + "\n".join(lines[i0:i1 + 1])
 assert engine.endswith("renderTabs(); renderTrailsBox();"), engine[-80:]
 assert 'const LS_KEY = "aitutor_v2";' in engine
 engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "kx_v1";')
+# 学科导师：科学 = 小青蛙（蝌蚪变青蛙的科学课经典意象；牧场暂无科学宠物，讲解卡/答题反馈先行）
+mentor_old = 'const MENTOR = { icon: "🦊", name: "小狐狸" };'
+assert engine.count(mentor_old) == 1, "MENTOR 定义行应恰好 1 处"
+engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🐸", name: "小青蛙" };')
 # 旧版存档迁移 + 补全：① 12 册旧档（kx1a/kx1b/…关卡键）迁到聚合年级 kx1~kx6（试水版 kx2 星保留）
 # ② 缺册补全防 totalStars 踩空（Arc file:// 首开白屏同族）
 old_v2ret = '  if (v2 && v2.books) return v2;'

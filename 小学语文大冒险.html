@@ -146,9 +146,12 @@
   .quizhead .prog { color:var(--sub); font-size:14.5px; }
   .qcard { background:var(--card); border-radius:20px; padding:20px 18px; box-shadow:0 3px 12px rgba(74,59,42,.1); position:relative; animation:cardIn .38s cubic-bezier(.34,1.4,.64,1); transform-origin:50% 0; }
   .correct-fx { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,251,243,.85); border-radius:20px; z-index:5; }
-  .cf-in { text-align:center; animation:cfpop .3s cubic-bezier(.34,1.56,.64,1); }
+  .cf-in { text-align:center; animation:cfpop .3s cubic-bezier(.34,1.56,.64,1); position:relative; }
   .cf-e { font-size:56px; line-height:1.1; }
   .cf-t { font-weight:700; color:#3a9d5f; font-size:21px; margin-top:4px; letter-spacing:2px; }
+  .cf-m { position:absolute; right:-34px; bottom:-6px; font-size:34px; animation:cfjump .55s cubic-bezier(.34,1.56,.64,1); filter:drop-shadow(0 2px 0 rgba(74,59,42,.18)); }
+  @keyframes cfjump { 0%{transform:translateY(0) scale(1)} 35%{transform:translateY(-16px) scale(1.12)} 70%{transform:translateY(0) scale(.96)} 100%{transform:translateY(0) scale(1)} }
+  .mface-sm { display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; background:#fff8e8; border:2px solid #f0dc9f; font-size:18px; vertical-align:-9px; margin-right:7px; box-shadow:0 2px 0 #ead9a0; }
   @keyframes cfpop { from { transform:scale(.45); opacity:0; } }
   .qrow { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; }
   .qtext { font-size:20px; font-weight:600; line-height:1.6; flex:1; }
@@ -2689,7 +2692,7 @@ function showLesson() {
     <div class="lesson-hero"><span class="hicon">${L.icon}</span></div>
     <div style="text-align:center"><span class="tag">${L.lesson.tag}</span></div>
     <h2>${L.lesson.title}</h2>
-    <div class="lesson-mentor"><span class="mface">🦉</span><div class="say">${L.lesson.say}</div><button class="speakbtn" id="lsSpeak" title="读讲解">🔊</button></div>
+    <div class="lesson-mentor"><span class="mface" title="${MENTOR.name}">${MENTOR.icon}</span><div class="say">${L.lesson.say}</div><button class="speakbtn" id="lsSpeak" title="读讲解">🔊</button></div>
     ${L.lesson.fig ? `<div class="lfig">${L.lesson.fig}</div>` : ""}
     ${demoHtml}
     <div class="care">${L.lesson.care}</div>
@@ -2800,18 +2803,24 @@ function answerNum(Q, v) {
   ok ? onCorrect(Q) : onWrong(Q);
 }
 /* 三步法测验内核 */
+const MENTOR = { icon: "🦌", name: "小鹿" }; // 学科导师（组装层按学科替换：语文🦌/英语🦉/科学🐸）
 const CORRECT_WORDS = ["答对了！", "真棒！", "太厉害了！", "没错，就是它！", "漂亮！"];
+function streakWord(n) { // 连对里程碑：与 mentor 名一起喊出来
+  if (n >= 3 && n % 3 === 0) return `${n} 连对！${MENTOR.name}都跳起来了！`;
+  return pick(CORRECT_WORDS);
+}
 function onCorrect(Q) {
   if (cur.locking) return; // 反馈定格期间防重复触发
   cur.locking = true;
   cur.correctCount += (cur.mistakesThisQ ? 0 : 1);
+  cur.streak = (cur.streak || 0) + 1;
   playSfx("correct", [() => beep(660, .12, "sine", .06), () => beep(880, .18, "sine", .06)]);
-  // 定格反馈：夸奖词弹出，停一拍再切题——让孩子看见「我做对了」
+  // 定格反馈：夸奖词弹出 + mentor 从角落跳出来一起欢呼，停一拍再切题——让孩子看见「我做对了」
   const card = document.querySelector("#stage .qcard");
   if (card) {
     const fx = document.createElement("div");
     fx.className = "correct-fx";
-    fx.innerHTML = `<div class="cf-in"><div class="cf-e">${pick(["🎉", "⭐", "🌟", "👏"])}</div><div class="cf-t">${pick(CORRECT_WORDS)}</div></div>`;
+    fx.innerHTML = `<div class="cf-in"><div class="cf-e">${pick(["🎉", "⭐", "🌟", "👏"])}</div><div class="cf-t">${streakWord(cur.streak)}</div><span class="cf-m">${MENTOR.icon}</span></div>`;
     card.appendChild(fx);
   }
   setTimeout(() => {
@@ -2823,12 +2832,13 @@ function onCorrect(Q) {
 function onWrong(Q) {
   if (cur.isChallenge) return failChallenge(); // 跳级挑战答错即止：会就是会，不提示不给第二次
   cur.mistakes++;
+  cur.streak = 0;
   if (!cur.mistakesThisQ) {
     cur.mistakesThisQ = true;
     playSfx("wrong", [() => beep(220, .15, "triangle", .05)]);
-    showSheet(`🤔 再想一想`, `
+    showSheet(`<span class="mface-sm">${MENTOR.icon}</span>再想一想`, `
       <p>${Q.hint}</p>
-      <p style="color:var(--sub)">提示完了，下面再试一次——</p>
+      <p style="color:var(--sub)">${MENTOR.name}不着急，提示完了下面再试一次——</p>
       <button class="bigbtn hint-again" id="retry">我再试一次！</button>`);
     document.getElementById("retry").addEventListener("click", hideSheet);
   } else {
@@ -2838,10 +2848,10 @@ function onWrong(Q) {
     save();
     playSfx("wrong", [() => beep(180, .2, "triangle", .05)]);
     const ansTxt = Q.type === "choice" ? Q.opts[Q.ans] : (Q.type === "nums2" ? Q.ans[0] + "……" + Q.ans[1] : String(Q.ans));
-    showSheet(`📖 讲解一下`, `
+    showSheet(`<span class="mface-sm">${MENTOR.icon}</span>讲解一下`, `
       <p>这题的答案是：<b style="font-size:20px">${ansTxt}</b></p>
       <p>${Q.hint}</p>
-      <p style="color:var(--sub)">听懂了就继续，这题之后还会回来找你玩哦（会进错题本）。</p>
+      <p style="color:var(--sub)">${MENTOR.name}陪你再看一次——这题之后还会回来找你玩哦（会进错题本）。</p>
       <button class="bigbtn" id="nextAfterLearn">知道了，继续 →</button>`);
     document.getElementById("nextAfterLearn").addEventListener("click", () => {
       hideSheet(); cur.mistakesThisQ = false; cur.qi++; showQuiz();
