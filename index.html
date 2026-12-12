@@ -16,9 +16,12 @@
   body {
     font-family:"PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
-    display:flex; align-items:center; justify-content:center; padding:20px;
+    display:flex; justify-content:center; padding:20px;
   }
-  .wrap { max-width:560px; width:100%; }
+  /* 垂直居中用 wrap margin:auto 而非 body align-items:center——后者在内容高于视口时把顶部（hero）均匀溢出推出可滚区，
+     页面加载直接停在牧场贴视口顶的中间态、标题不可达（用户反馈「离顶部没呼吸感」实锤）。
+     margin:auto 溢出时归零：矮视口从顶正常滚动（padding 20px 呼吸），高视口照旧垂直居中 */
+  .wrap { max-width:560px; width:100%; margin:auto; }
   .hero { text-align:center; margin-bottom:26px; }
   .hero h1 { font-size:30px; letter-spacing:3px; }
   .hero p { color:var(--sub); margin-top:6px; font-size:15px; }
