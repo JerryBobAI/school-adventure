@@ -82,7 +82,7 @@ lines = html.split("\n")
 # --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案 ---
 head = "\n".join(lines[:next(i for i, l in enumerate(lines) if l.strip() == "<script>")])
 head = head.replace("<title>数学大冒险 · 小学</title>", "<title>科学大冒险 · 一到六年级</title>")
-head = head.replace("<h1>🏔️ 数学大冒险</h1>", "<h1>🔬 科学大冒险</h1>")
+head = head.replace('<h1>🏔️ 数学<span class="hh">大冒险</span></h1>', '<h1>🔬 科学<span class="hh">大冒险</span></h1>')
 head = head.replace(
     "题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。",
     "题目每次不同：</b>情境题由随机生成器现场出题（每次玩主角和例子都不一样），知识点题选项顺序打乱——孩子背不住答案，只能真会。")
