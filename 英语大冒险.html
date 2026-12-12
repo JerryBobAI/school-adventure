@@ -51,12 +51,15 @@
   .btab:active { transform:translateY(2px); box-shadow:0 1px 0 #d9c9a8; }
   .btab.on { background:#4a3b2a; color:#fff; border-color:#4a3b2a; box-shadow:0 3px 0 #33281b; }
   .btab.on:active { box-shadow:0 1px 0 #33281b; }
-  .btab .bs { font-size:12.5px; font-weight:400; opacity:.8; margin-left:4px; }
+  .btab .bs { font-size:12.5px; font-weight:400; margin-left:6px; padding:1px 8px; border-radius:9999px; background:rgba(255,255,255,.6); }
+  .btab.on .bs { background:rgba(255,255,255,.18); }
   /* ===== 地图：一条主路（竖向卷轴）——解锁逻辑本就线性，UI 叙事对齐内容 ===== */
   #trails { max-width:640px; margin:0 auto; }
   .trail { position:relative; margin:0; padding:0 6px; }
   /* 段门牌：驿站牌坊（主题色描边），跳级挑战挂门牌上；说明文字跟门牌走；交替微倾=手作牌感 */
-  .gate { display:flex; align-items:center; gap:8px; margin:26px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15), 0 9px 20px rgba(74,59,42,.10), inset 0 1px 0 rgba(255,255,255,.8); font-size:16.5px; font-weight:700; transform:rotate(-.4deg); animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
+  /* eyebrow 小标签（kidscraft 式）：门牌上方橙色字距拉开小字；柔光层用主题色染色（有色投影，与描边同源） */
+  .eyebrow { font-size:11px; font-weight:800; letter-spacing:.28em; color:#c98a2e; margin:26px 0 0; padding-left:6px; animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
+  .gate { display:flex; align-items:center; gap:8px; margin:5px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15), 0 9px 22px color-mix(in srgb, var(--tc) 26%, transparent), inset 0 1px 0 rgba(255,255,255,.8); font-size:16.5px; font-weight:700; transform:rotate(-.4deg); animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
   .trail:nth-child(even) .gate { transform:rotate(.4deg); }
   @keyframes gateIn { from { opacity:0; transform:translateX(-16px) rotate(-2.5deg); } }
   .trail.boss .gate { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
@@ -133,14 +136,14 @@
   .lesson-hero { display:flex; justify-content:center; margin-bottom:8px; }
   .lesson-hero .hicon { width:86px; height:86px; border-radius:26px; background:linear-gradient(160deg,#fff3d6,#ffe9b5); border:3px solid #f2d48a; display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 4px 0 #e8c46f; animation:hiconPop .55s cubic-bezier(.34,1.56,.64,1) .12s backwards; }
   @keyframes hiconPop { from { transform:scale(.3) rotate(-12deg); } }
-  .lesson-card .tag { display:inline-block; background:#e8f4e8; color:var(--green-dk); font-size:13.5px; border-radius:999px; padding:3px 12px; margin-bottom:10px; font-weight:600; }
+  .lesson-card .tag { display:inline-block; background:#fdf1dc; color:#a8741a; font-size:13.5px; border-radius:999px; padding:3px 12px; margin-bottom:10px; font-weight:700; letter-spacing:.12em; }
   .lesson-card h2 { font-size:21px; margin-bottom:4px; text-align:center; }
   .lesson-mentor { display:flex; gap:10px; align-items:flex-start; margin:12px 0 0; }
   .lesson-mentor .mface { flex:none; width:52px; height:52px; border-radius:50%; background:#fff8e8; border:2.5px solid #f0dc9f; display:flex; align-items:center; justify-content:center; font-size:30px; box-shadow:0 2px 0 #ead9a0; }
   .lesson-card .say { flex:1; background:#fff8e8; border-radius:4px 16px 16px 16px; padding:12px 14px; font-size:16.5px; }
   .lesson-card .care { background:#fdeeea; border-radius:14px; padding:12px 14px 12px 42px; font-size:15.5px; margin-top:10px; position:relative; }
   .lesson-card .tellparent { background:#fff8e8; border:1.5px dashed #e8cf8e; border-radius:14px; padding:9px 13px; font-size:14px; color:var(--sub); margin-top:10px; }
-  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; box-shadow:0 2px 0 #e3d3a0; transition:transform .15s, filter .15s; }
+  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:9999px; padding:4px 11px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; box-shadow:0 2px 0 #e3d3a0; transition:transform .15s, filter .15s; }
   .skipbtn:active { transform:translateY(1px) scale(.97); box-shadow:0 1px 0 #e3d3a0; }
   .skipbtn.done { opacity:.45; }
   .lesson-card .care::before { content:"⚠️"; position:absolute; left:11px; top:11px; font-size:20px; }
@@ -162,7 +165,7 @@
   .vert .cy.old { color:#e9c0b0; }
   .vert .vline { height:2.5px; background:var(--ink); border-radius:2px; margin:5px 0 8px; }
   .dm-tl { text-align:center; font-size:19px; background:#fff; border-radius:12px; padding:10px 14px; display:inline-block; box-shadow:0 2px 6px rgba(74,59,42,.08); }
-  .bigbtn { display:block; width:100%; border:none; border-radius:16px; padding:15px; font-size:19px; font-weight:700; font-family:inherit; color:#fff; margin-top:18px; background:var(--green); box-shadow:0 4px 0 var(--green-dk); cursor:pointer; }
+  .bigbtn { display:block; width:100%; border:none; border-radius:16px; padding:15px; font-size:19px; font-weight:700; font-family:inherit; color:#fff; margin-top:18px; background:var(--green); box-shadow:0 4px 0 var(--green-dk), 0 14px 26px -12px color-mix(in srgb, var(--green) 60%, transparent); cursor:pointer; }
   .bigbtn:active { transform:translateY(2px); box-shadow:0 2px 0 var(--green-dk); }
   .quizhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
   .quizhead .prog { color:var(--sub); font-size:14.5px; }
@@ -2013,7 +2016,7 @@ function renderTrailsBox() {
     sec.style.setProperty("--tc", t.color);
     // 一条主路：节点沿中线左右摆（往返序列避免大跳），段尾旗收口；链线渲染后按气泡布局位补画
     const sk = !t.boss && skipPass(t.key);
-    let html = `<div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
+    let html = `<div class="eyebrow" style="--gi:${ti}">${t.boss ? "最终站" : `第 ${ti + 1} 站`}</div><div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
     if (t.note) html += `<div class="trail-note">${t.note}</div>`;
     html += `<div class="nodes">`;
     const SX = [-52, 0, 52, 52, 0, -52]; // 往返摆动：相邻差恒 ≤52px，虚线坡度均匀
