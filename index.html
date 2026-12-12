@@ -11,6 +11,8 @@
     --blue:#5aa9e6; --orange:#f4a259; --green:#5cb85c; --pink:#ef7b8e; --gold:#f5b841;
   }
   html,body { height:100%; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:5; opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='.6'/></svg>"); }
   body {
     font-family:"PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
@@ -23,11 +25,11 @@
   .cards { display:grid; gap:18px; }
   a.card {
     display:flex; align-items:center; gap:18px; text-decoration:none; color:var(--ink);
-    background:var(--card); border-radius:22px; padding:24px 26px;
-    box-shadow:0 3px 12px rgba(74,59,42,.08); border:2px solid transparent;
-    transition:transform .15s, border-color .15s;
+    background:var(--card); border-radius:24px 20px 26px 22px / 22px 26px 20px 24px; padding:24px 26px;
+    box-shadow:0 4px 0 #d9c9a8, 0 3px 12px rgba(74,59,42,.08); border:2px solid transparent;
+    transition:transform .15s, border-color .15s, box-shadow .15s;
   }
-  a.card:active { transform:scale(.97); }
+  a.card:active { transform:translateY(2px) scale(.98); box-shadow:0 1px 0 #d9c9a8, 0 2px 6px rgba(74,59,42,.06); }
   @media (hover:hover) { a.card:hover { transform:translateY(-3px); border-color:var(--c); } }
   .cicon {
     width:64px; height:64px; border-radius:18px; flex:none;
@@ -43,6 +45,68 @@
   .totalbar { display:inline-block; background:var(--card); border-radius:999px; padding:7px 18px; margin-top:12px; font-size:15px; font-weight:700; color:var(--gold); box-shadow:0 2px 8px rgba(74,59,42,.08); }
   .totalbar.zero { color:var(--sub); font-weight:400; }
   .foot { text-align:center; color:var(--sub); font-size:13px; margin-top:26px; }
+  /* ===== 星星牧场 ===== */
+  .ranch { background:var(--card); border-radius:22px; padding:14px 16px 12px; margin-top:18px; box-shadow:0 3px 12px rgba(74,59,42,.08); }
+  .rhead { display:flex; align-items:center; gap:10px; }
+  .rtitle { font-weight:700; font-size:16px; }
+  .wallet { margin-left:auto; font-size:13px; font-weight:700; color:var(--gold); background:color-mix(in srgb, var(--gold) 12%, #fff); border-radius:999px; padding:3px 10px; }
+  .vacbtn { border:none; background:none; font-size:17px; cursor:pointer; padding:2px 3px; }
+  .rpets { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .pet {
+    border:none; background:color-mix(in srgb, var(--pc) 10%, #fff); border-radius:16px;
+    padding:12px 4px 9px; cursor:pointer; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .pet:active { transform:scale(.95); }
+  .pemoji { line-height:1.2; }
+  .pname { font-size:13px; font-weight:700; }
+  .pstate { font-size:11px; color:var(--sub); white-space:nowrap; }
+  .pet.m-happy .pemoji { animation:petFloat 2.4s ease-in-out infinite; }
+  .pet.m-miss .pemoji { opacity:.72; transform:translateY(2px); }
+  .pet.m-hungry .pemoji { opacity:.62; filter:grayscale(.6); animation:petShake 1.6s ease-in-out infinite; }
+  .pet.m-sleeping .pemoji { opacity:.6; filter:grayscale(.85); animation:petBreathe 3.4s ease-in-out infinite; }
+  .pet.m-recovering .pemoji { opacity:.85; animation:petFloat 3.4s ease-in-out infinite; }
+  @keyframes petFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+  @keyframes petShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-2px); } 75% { transform:translateX(2px); } }
+  @keyframes petBreathe { 0%,100% { transform:scale(1); } 50% { transform:scale(.94); } }
+  .ranch.cheer .pemoji { animation:petJump .55s ease-in-out 4; }
+  @keyframes petJump { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-10px); } }
+  .rfoot { display:flex; align-items:center; gap:10px; margin-top:9px; min-height:26px; }
+  .dropstar { border:none; background:color-mix(in srgb, var(--gold) 14%, #fff); color:var(--gold); font-weight:700; font-size:12px; border-radius:999px; padding:4px 12px; cursor:pointer; }
+  .dropstar:active { transform:scale(.93); }
+  .rmsg { font-size:12px; color:var(--sub); }
+  .pmask { position:fixed; inset:0; background:rgba(74,59,42,.38); display:none; align-items:center; justify-content:center; z-index:50; }
+  .pdialog { background:var(--card); border-radius:20px; padding:20px 22px; width:min(320px,88vw); text-align:center; }
+  .pdemoji { font-size:44px; line-height:1.2; }
+  .pdname { margin-top:6px; font-size:17px; font-weight:700; }
+  .pdname input { font-family:inherit; font-size:15px; font-weight:700; text-align:center; width:7em; border:none; border-bottom:2px dashed var(--line); background:none; color:var(--ink); padding:1px 2px; outline:none; }
+  .pdname input:focus { border-bottom-color:var(--pc); }
+  .pdstate { color:var(--sub); font-size:14px; margin-top:4px; }
+  .sbar { height:10px; background:#efe6d2; border-radius:999px; margin:12px 8px 4px; overflow:hidden; }
+  .sbar i { display:block; height:100%; background:linear-gradient(90deg,#b9e0a5,var(--green)); border-radius:999px; transition:width .3s; }
+  .pdnote { font-size:12px; color:var(--sub); margin-top:2px; }
+  .pdbtn { display:block; width:100%; margin-top:14px; border:none; background:var(--pc); color:#fff; font-size:16px; font-weight:700; font-family:inherit; border-radius:14px; padding:11px; cursor:pointer; }
+  .pdbtn:active { transform:scale(.97); }
+  .pdbtn:disabled { background:#d8cdb8; color:#fff; }
+  .pdbtn.alt { background:#fff; color:var(--ink); border:2px solid var(--line); font-size:14px; padding:9px; margin-top:9px; }
+  .pdrow { display:flex; gap:8px; margin-top:14px; }
+  .pdrow .pdbtn { margin-top:0; font-size:14px; padding:10px; }
+  /* 浮窗宠物动作 + 说话气泡 */
+  .pdemoji { cursor:pointer; }
+  .pd-happy .pdemoji { animation:petFloat 2.4s ease-in-out infinite; }
+  .pd-miss .pdemoji { animation:petFloat 3.2s ease-in-out infinite; opacity:.85; }
+  .pd-hungry .pdemoji { animation:petShake 1.6s ease-in-out infinite; opacity:.7; }
+  .pd-sleeping .pdemoji { animation:petBreathe 3.4s ease-in-out infinite; opacity:.7; }
+  .pd-recovering .pdemoji { animation:petFloat 3.4s ease-in-out infinite; opacity:.9; }
+  .pdemoji.jump { animation:petJump .5s ease-in-out 2 !important; }
+  .pdwrap { position:relative; display:inline-block; margin-top:16px; }
+  .pdsay {
+    position:absolute; bottom:calc(100% + 9px); left:50%; transform:translateX(-50%); z-index:1;
+    background:#fff; border:2px solid var(--line); border-radius:12px; padding:2px 9px;
+    font-size:12px; color:var(--ink); white-space:nowrap;
+    opacity:0; transition:opacity .3s; pointer-events:none;
+  }
+  .pdsay.show { opacity:1; }
 </style>
 </head>
 <body>
@@ -80,11 +144,35 @@
         </span>
         <span class="cgo">›</span>
       </a>
+      <a class="card" href="科学大冒险.html" style="--c:var(--gold)" data-ls="kx_v1" data-total="234">
+        <span class="cicon">🔬</span>
+        <span class="cbody">
+          <span class="cname">科学大冒险</span>
+          <span class="cdesc">一到六年级 · 每级上下册 · 从一粒种子到宇宙星空</span>
+          <span class="cstars"></span>
+        </span>
+        <span class="cgo">›</span>
+      </a>
     </div>
+    <section class="ranch" id="ranch">
+      <div class="rhead">
+        <span class="rtitle">🐾 星星牧场</span>
+        <span class="wallet" id="petWallet"></span>
+        <button class="vacbtn" id="petVac" title="假期保护">🌙</button>
+      </div>
+      <div class="rpets" id="rpets"></div>
+      <div class="rfoot">
+        <button class="dropstar" id="petDrop" style="display:none">✨ 地上有星星</button>
+        <span class="rmsg" id="rmsg">过关赚星星，喂饱三只小家伙</span>
+      </div>
+    </section>
     <div class="foot">离线可玩 · 双击即开 · 进度自动保存</div>
+    <div class="pmask" id="pmask">
+      <div class="pdialog" id="pdialog"></div>
+    </div>
   <script>
   // 各学科星数动态显示：读学科版存档（同源 file:// 共享 localStorage；data-total=关数×3，改关数记得同步）
-  // hero 总星条：grand 由三卡 data-total 求和（上限只维护一处），sum=三学科实收星之和
+  // hero 总星条：grand 由各卡 data-total 求和（上限只维护一处），sum=各学科实收星之和
   let grand = 0, sum = 0;
   document.querySelectorAll("a.card").forEach(a => {
     const total = +a.dataset.total;
@@ -103,6 +191,268 @@
   const tb = document.getElementById("totalBar");
   tb.textContent = sum > 0 ? `⭐ ${sum} / ${grand} 颗星星` : `⭐ 0 / ${grand} · 快来开门`;
   if (sum === 0) tb.classList.add("zero");
+
+  // ===== 星星牧场（pet_v1：零钱包派生账本 + 纯派生饱和度；学科页零改动）=====
+  // 钱包余额 = 三科实收星总和(sum) + 历史捡星(pickedCount) − 已花(spentTotal)，两边只增不减，余额天然非负
+  // 饱足是派生值：satBase − 20×漏喂天数，不落库存；衰减锚定 lastFedDate（喂了才算照顾）
+  const PET_KEY = "pet_v1";
+  const PET_DECAY = 20, PET_FEED = 30, PET_RECOVER_DAYS = 3;
+  const PET_STAGES = [30, 100, 250], PET_SIZE = [26, 32, 38];
+  const PET_META = {
+    sx: { emoji: "🦊", name: "小狐狸", color: "var(--blue)", note: "吃数学星长大" },
+    yw: { emoji: "🦌", name: "小鹿", color: "var(--orange)", note: "吃语文星长大" },
+    yy: { emoji: "🦉", name: "猫头鹰", color: "var(--green)", note: "吃英语星长大" }
+  };
+  const PET_MOOD_TXT = { happy: "今天精神满满", miss: "有点想你…", hungry: "肚子咕咕叫", sleeping: "💤 睡着了", recovering: "慢慢恢复中" };
+  function petToday() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function petBetween(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+  function petLoad() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(PET_KEY)); } catch (e) {}
+    if (!s || s.v !== 1) s = { v: 1, spentTotal: 0, pickedCount: 0, freeWakeUsed: false, vacationUntil: null, lastCheerDate: null, dailyStar: { date: "", picked: false }, pets: {} };
+    if (s.dailyStar === undefined) s.dailyStar = { date: "", picked: false };
+    for (const k of Object.keys(PET_META)) {
+      if (!s.pets[k]) s.pets[k] = { satBase: 50, lastFedDate: petToday(), feedCount: 0, wakeDate: null, name: PET_META[k].name }; // 领养来是饿的（半血蔫着）——闯关赚星喂一口才满状态
+    }
+    return s;
+  }
+  function petSave(s) { localStorage.setItem(PET_KEY, JSON.stringify(s)); }
+
+  // 纯派生状态（不写库）：假期末日作锚点——请假期内 missed 被压成 0，假期结束后从假期末日重新起算
+  function petState(s, k, today) {
+    const p = s.pets[k];
+    const anchor = (s.vacationUntil && s.vacationUntil > p.lastFedDate) ? s.vacationUntil : p.lastFedDate;
+    const missed = Math.max(0, petBetween(anchor, today));
+    const satiety = Math.max(0, p.satBase - PET_DECAY * missed);
+    const inRecovery = !!(p.wakeDate && petBetween(p.wakeDate, today) < PET_RECOVER_DAYS);
+    let mood;
+    if (satiety < 20) mood = "sleeping";
+    else if (inRecovery) mood = "recovering";
+    else if (missed === 0 && satiety >= 80) mood = "happy"; // 今天喂过才配满状态
+    else if (satiety >= 50) mood = "miss"; // 80 也落这里：今天还没喂，蔫着等你
+    else mood = "hungry";
+    const wakePrice = Math.min(10 + Math.max(0, missed - 5) * 5, 20);
+    return { missed, satiety, mood, inRecovery, wakePrice, cap: inRecovery ? 70 : 100 };
+  }
+  function petWallet(s) { return sum + s.pickedCount - s.spentTotal; }
+  function petStage(feedCount) { return feedCount >= PET_STAGES[1] ? 2 : feedCount >= PET_STAGES[0] ? 1 : 0; }
+
+  let pingCtx = null;
+  function petPing(freq) {
+    try {
+      pingCtx = pingCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (pingCtx.state === "suspended") pingCtx.resume();
+      const o = pingCtx.createOscillator(), g = pingCtx.createGain();
+      o.frequency.value = freq; o.type = "sine";
+      g.gain.setValueAtTime(0.18, pingCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, pingCtx.currentTime + 0.35);
+      o.connect(g).connect(pingCtx.destination);
+      o.start(); o.stop(pingCtx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  // 三种叫声（WebAudio 合成，音色/走向/节奏各不同）：狐狸双连下滑 yip / 小鹿上行柔音 / 猫头鹰低频两声 hoot
+  function petVoice(k) {
+    try {
+      pingCtx = pingCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (pingCtx.state === "suspended") pingCtx.resume();
+      const t0 = pingCtx.currentTime + 0.02;
+      const tones = {
+        sx: [[950, 620, 0, 0.1], [760, 500, 0.14, 0.1]],
+        yw: [[520, 660, 0, 0.16], [660, 880, 0.18, 0.24]],
+        yy: [[380, 300, 0, 0.3], [330, 255, 0.36, 0.34]]
+      }[k];
+      for (const [f1, f2, at, dur] of tones) {
+        const o = pingCtx.createOscillator(), g = pingCtx.createGain();
+        o.type = k === "yw" ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f1, t0 + at);
+        o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur);
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + at + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + at + dur);
+        o.connect(g).connect(pingCtx.destination);
+        o.start(t0 + at); o.stop(t0 + at + dur + 0.05);
+      }
+    } catch (e) {}
+  }
+  function petCheerSong() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => petPing(f), i * 170)); }
+
+  const PET_SAY = {
+    happy: ["我最喜欢吃星星啦！", "嘿嘿，饱饱的～", "今天学什么呀？"],
+    miss: ["你回来啦！", "我一直在等你哦", "陪我玩会儿吧"],
+    hungry: ["肚子空空的…", "想吃星星呀…", "闻到星星的味道了"],
+    sleeping: ["呼…呼…", "Zzz…"],
+    recovering: ["慢慢养精神～", "谢谢你来陪我"]
+  };
+  let sayTimer = null;
+  function petSay(mood) {
+    const el = document.getElementById("pdSay");
+    if (!el) return;
+    const arr = PET_SAY[mood] || ["…"];
+    el.textContent = arr[Math.floor(Math.random() * arr.length)];
+    el.classList.add("show");
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  let msgTimer = null;
+  function petMsg(t) {
+    const el = document.getElementById("rmsg");
+    el.textContent = t;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { el.textContent = "过关赚星星，喂饱三只小家伙"; }, 2600);
+  }
+
+  function petRender() {
+    const s = petLoad();
+    const today = petToday();
+    if (s.dailyStar.date !== today) { s.dailyStar = { date: today, picked: false }; petSave(s); }
+    document.getElementById("petWallet").textContent = "👛 " + Math.max(0, petWallet(s)) + " 颗";
+    let allHappy = true;
+    const states = {};
+    for (const k of Object.keys(PET_META)) {
+      states[k] = petState(s, k, today);
+      if (states[k].mood !== "happy") allHappy = false;
+    }
+    const box = document.getElementById("rpets");
+    box.innerHTML = "";
+    for (const k of Object.keys(PET_META)) {
+      const st = states[k], m = PET_META[k], p = s.pets[k];
+      const b = document.createElement("button");
+      b.className = "pet m-" + st.mood;
+      b.style.setProperty("--pc", m.color);
+      b.innerHTML = `<span class="pemoji" style="font-size:${PET_SIZE[petStage(p.feedCount)]}px">${m.emoji}</span>`
+        + `<span class="pname">${p.name}</span><span class="pstate">${PET_MOOD_TXT[st.mood]}</span>`;
+      b.onclick = () => petOpenDialog(k);
+      box.appendChild(b);
+    }
+    const drop = document.getElementById("petDrop");
+    drop.style.display = s.dailyStar.picked ? "none" : "";
+    if (allHappy && s.lastCheerDate !== today) {
+      s.lastCheerDate = today; petSave(s);
+      const r = document.getElementById("ranch");
+      r.classList.add("cheer");
+      petCheerSong();
+      document.getElementById("rmsg").textContent = "🎶 三只小家伙一起唱起歌来！";
+      setTimeout(() => r.classList.remove("cheer"), 2600);
+    }
+  }
+
+  function petPickStar() {
+    const s = petLoad();
+    if (s.dailyStar.picked) return;
+    s.dailyStar.picked = true; s.pickedCount++;
+    petSave(s); petRender(); petPing(988);
+    petMsg("✨ 捡到 1 颗星星，飞进了零钱包");
+  }
+
+  function petFeed(k) {
+    const s = petLoad(), today = petToday(), st = petState(s, k, today);
+    if (st.mood === "sleeping" || st.satiety >= st.cap) return;
+    if (petWallet(s) < 1) { petMsg("零钱包空了，去闯关赚星星吧"); return; }
+    const p = s.pets[k];
+    p.satBase = Math.min(st.cap, st.satiety + PET_FEED);
+    p.lastFedDate = today; p.feedCount++; s.spentTotal++;
+    petSave(s); petRender(); petPing(1319);
+    petOpenDialog(k);
+  }
+
+  function petWake(k) {
+    const s = petLoad(), today = petToday(), st = petState(s, k, today);
+    if (st.mood !== "sleeping") return;
+    const free = !s.freeWakeUsed;
+    const price = free ? 0 : st.wakePrice;
+    if (!free && petWallet(s) < price) { petMsg("星星不够，先去闯关或攒几天散落星"); return; }
+    const p = s.pets[k];
+    p.satBase = 50; p.lastFedDate = today; p.wakeDate = today;
+    s.spentTotal += price;
+    if (free) s.freeWakeUsed = true;
+    petSave(s); petRender(); petPing(1568);
+    petMsg("你回来啦！" + p.name + "醒过来了");
+    petOpenDialog(k);
+  }
+
+  function petOpenDialog(k) {
+    const s = petLoad(), today = petToday(), st = petState(s, k, today), p = s.pets[k], m = PET_META[k];
+    const dlg = document.getElementById("pdialog");
+    dlg.className = "pdialog pd-" + st.mood;
+    let inner = `<div class="pdwrap"><span class="pdemoji" id="pdEmoji" style="--pc:${m.color}">${m.emoji}</span><span class="pdsay" id="pdSay"></span></div>`
+      + `<div class="pdname" style="--pc:${m.color}"><input id="pdName" maxlength="6" value="${p.name}"></div>`
+      + `<div class="pdstate">${PET_MOOD_TXT[st.mood]}</div>`
+      + `<div class="sbar"><i style="width:${st.satiety}%"></i></div>`
+      + `<div class="pdnote">${m.note} · 饱足 ${st.satiety}/${st.cap}</div>`;
+    if (st.mood === "sleeping") {
+      const free = !s.freeWakeUsed;
+      inner += `<button class="pdbtn" id="pdAct" style="--pc:${m.color}">${free ? "轻轻叫醒它（第一次免费）" : `花 ${st.wakePrice} 颗星星唤醒`}</button>`
+        + `<div class="pdnote">睡得越久，唤醒要的星星越多</div>`;
+    } else if (st.satiety >= st.cap) {
+      inner += `<button class="pdbtn" disabled style="--pc:${m.color}">吃饱啦！</button>`
+        + (st.inRecovery ? `<div class="pdnote">慢慢养，明天再喂一口就满状态</div>` : `<div class="pdnote">明天再来喂它哦</div>`);
+    } else {
+      inner += `<button class="pdbtn" id="pdAct" style="--pc:${m.color}">喂 1 颗星星（+${PET_FEED} 饱足）</button>`
+        + `<div class="pdnote">零钱包还剩 ${Math.max(0, petWallet(s))} 颗 · 每关最多 3 颗</div>`;
+    }
+    dlg.innerHTML = inner;
+    document.getElementById("pmask").style.display = "flex";
+    petVoice(k); // 打开即打招呼（在手势链路内解锁音频）
+    setTimeout(() => petSay(st.mood), 250);
+    const emojiEl = document.getElementById("pdEmoji");
+    emojiEl.onclick = () => { // 点它：跳起来叫一声
+      emojiEl.classList.remove("jump"); void emojiEl.offsetWidth; emojiEl.classList.add("jump");
+      petVoice(k); petSay(st.mood);
+    };
+    const nameInput = document.getElementById("pdName");
+    nameInput.onchange = () => {
+      const v = nameInput.value.trim();
+      if (!v) { nameInput.value = p.name; return; }
+      s.pets[k].name = v; petSave(s); petRender();
+    };
+    const act = document.getElementById("pdAct");
+    if (act) act.onclick = () => (st.mood === "sleeping" ? petWake(k) : petFeed(k));
+  }
+
+  function petVacDialog() {
+    const s = petLoad(), today = petToday();
+    const dlg = document.getElementById("pdialog");
+    dlg.className = "pdialog"; // 无宠物语境，清掉心情动画
+    const active = s.vacationUntil && petBetween(today, s.vacationUntil) >= 0;
+    let inner = `<div class="pdemoji">🌙</div><div class="pdname">假期保护</div>`;
+    if (active) {
+      inner += `<div class="pdstate">到 ${s.vacationUntil}，期间小家伙们不会饿</div>`
+        + `<button class="pdbtn alt" id="pdVacOff">取消假期</button>`;
+    } else {
+      inner += `<div class="pdstate">外出几天？请假期间小家伙们不会饿</div>`
+        + `<div class="pdrow">`
+        + `<button class="pdbtn" style="--pc:var(--blue)" data-d="1">1 天</button>`
+        + `<button class="pdbtn" style="--pc:var(--orange)" data-d="3">3 天</button>`
+        + `<button class="pdbtn" style="--pc:var(--green)" data-d="7">7 天</button></div>`;
+    }
+    dlg.innerHTML = inner;
+    document.getElementById("pmask").style.display = "flex";
+    dlg.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+      const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d));
+      s.vacationUntil = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      petSave(s); closeDialog(); petRender();
+      petMsg("🌙 假期保护已开启，到 " + s.vacationUntil);
+    });
+    const off = document.getElementById("pdVacOff");
+    if (off) off.onclick = () => { s.vacationUntil = null; petSave(s); closeDialog(); petRender(); };
+  }
+
+  function closeDialog() { document.getElementById("pmask").style.display = "none"; }
+
+  // node 断言钩子（pet_assert.js）：浏览器里 module 未定义，跳过
+  if (typeof module !== "undefined") module.exports = { petToday, petBetween, petLoad, petSave, petState, petWallet, petStage };
+
+  if (typeof document !== "undefined" && document.getElementById("ranch")) {
+    document.getElementById("petDrop").onclick = petPickStar;
+    document.getElementById("petVac").onclick = petVacDialog;
+    document.getElementById("pmask").onclick = e => { if (e.target.id === "pmask") closeDialog(); };
+    petRender();
+  }
   </script>
   </div>
 </body>
