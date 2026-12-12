@@ -42,8 +42,9 @@ const piecePools = [...allData.matchAll(/const (D(?:\d[A-Z]|D|G)_\w+) *=/g)].map
 
 const NAMES = ["BOOKS", "LEVELS", "DGENP", ...basePools, ...piecePools];
 const sandbox = {};
-(new Function("globalThis", allData +
-  `\n;globalThis.__export = (() => { const o = {}; for (const n of ${JSON.stringify(NAMES)}) o[n] = eval(n); return o; })();`))(sandbox);
+const fuzzMath = Object.create(Math); // 沙盒内 Math：floor/abs 等沿原型取真 Math，random 可整体换成种子 PRNG——生成器模糊从此确定性可重放
+(new Function("Math", "globalThis", allData +
+  `\n;globalThis.__export = (() => { const o = {}; for (const n of ${JSON.stringify(NAMES)}) o[n] = eval(n); return o; })();`))(fuzzMath, sandbox);
 const E = sandbox.__export;
 const { BOOKS, LEVELS, DGENP } = E;
 
@@ -59,6 +60,21 @@ function shuffleArr(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; 
 // spec 自检（各册 agent 已跑绿）守住，语义锚点见第 4 节，静态题 hint 靠人工抽查。
 
 console.log("道法大冒险 · df_assert（6 年级入口 + 2 读本册）");
+
+// --- 0. 成品新鲜度：源码重组装应与已提交成品字节一致（源码改了忘跑 build，后面所有对账都在验旧货照样全绿） ---
+{
+  const { execFileSync } = require("child_process");
+  const os = require("os");
+  const tmp = path.join(os.tmpdir(), `df_fresh_check_${process.pid}.html`);
+  try {
+    execFileSync("python3", [path.join(__dirname, "df_build.py"), tmp], { stdio: ["ignore", "pipe", "pipe"] });
+    if (fs.readFileSync(tmp, "utf8") !== fs.readFileSync(path.join(__dirname, "..", "道法大冒险.html"), "utf8"))
+      fail("成品过期：《道法大冒险.html》与源码重组装不一致——跑 python3 src/df_build.py 重组装并提交新产物");
+    else ok("成品新鲜度：道法大冒险.html 与源码重组装字节一致");
+  } catch (e) {
+    fail("新鲜度检查异常（python3 组装失败？）：" + String((e && e.stderr) || e.message).slice(0, 200));
+  } finally { try { fs.unlinkSync(tmp); } catch (_) {} }
+}
 
 // --- 1. 册/主线/关卡结构（聚合后 8 册：教材册 6 线 12 关 + boss；读本册 3 线 6 关 + boss） ---
 try {
@@ -129,6 +145,14 @@ try {
 
 // --- 2. DGENP 全量模糊（每个生成器 100 轮）：opts 唯一、ans 有效、hint 咬合 ---
 {
+  // mulberry32 种子 PRNG + FNV-1a 名字散列：种子由生成器名决定，同版代码每次运行序列完全一致，坏了随时重放
+  const mulberry32 = a => () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  const seedOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const gens = Object.keys(DGENP);
   const OLD9 = ["bagP","greetP","crossP","bellP","playP","classP","eatP","hurtP","sleepP"];
   let goodN = 0;
@@ -140,6 +164,8 @@ try {
       const book = m ? (m[1] === "dd" ? "dfd" : m[1] === "dg" ? "dfg" : "df" + m[1].slice(1, 2)) : null;
       if (!m || !BOOKS[book]) { fail(`${g} 册段前缀异常（应 d<年级><a/b>…P / dd…P / dg…P 且对应册已注册）`); continue; }
     }
+    const seed = seedOf(g);
+    fuzzMath.random = mulberry32(seed); // 该生成器整轮随机走同一颗种子：坏了改完代码重跑即复现同一序列
     let bad = 0;
     try {
       for (let i = 0; i < 100; i++) {
@@ -152,36 +178,52 @@ try {
         if (!q.hint || !q.hint.length) throw "hint 空";
         if (!q.q || !q.q.length) throw "题干空";
       }
-    } catch (e) { bad = 1; fail(`${g} 模糊失败：${e}`); }
+    } catch (e) { bad = 1; fail(`${g} 模糊失败（种子 ${seed}）：${e}`); }
     if (!bad) goodN++;
   }
-  if (goodN === gens.length) ok(`DGENP 全量模糊：${gens.length} 个生成器 × 100 轮全绿`);
+  fuzzMath.random = Math.random; // 模糊结束恢复真随机（§4 语义锚点、§5 boss 混抽仍用）
+  if (goodN === gens.length) ok(`DGENP 全量模糊：${gens.length} 个生成器 × 100 轮全绿（种子化可重放）`);
 }
 
-// --- 3. fig ↔ 组件注册对账（读组装成品：片段 §2 经整包转换后全部在产物 comp 段） ---
+// --- 3. 组件层执行对账：沙盒真跑 df_components.js 拿注册表——语法错/顶层依赖缺失在此步硬失败，fig 引用逐点核对 ---
+// （成品一致性由 §0 新鲜度断言守住：built == 源码重组装，所以对账源码即对账成品）
 {
-  const built = fs.readFileSync(path.join(__dirname, "..", "道法大冒险.html"), "utf8");
-  // 组件键都是冒号形式配置（d<数字/d/g>… 开头）；排除 P 结尾（生成器是方法简写无冒号）
-  const regKeys = new Set([
-    "pack", "friend", "class", "eat", "hurt",  // 一上试水组件无册段前缀
-    ...[...built.matchAll(/\b(d\d[a-b][A-Z]\w*(?<!P))\s*:/g)].map(m => m[1]),
-    ...[...built.matchAll(/\b((?:dd|dg)[A-Z]\w*(?<!P))\s*:/g)].map(m => m[1]),
-  ]);
-  const figRefs = [];
-  for (const k of Object.keys(LEVELS)) {
-    const fig = LEVELS[k].lesson && LEVELS[k].lesson.fig;
-    if (!fig) continue;
-    for (const m of fig.matchAll(/data-dxc='(\w+)' data-key='(\w+)'/g)) figRefs.push([k, m[1], m[2]]);
+  let DXC = null;
+  try {
+    const MOShell = class { observe() {} disconnect() {} }; // 文件尾两个挂载观察器只在浏览器里有意义
+    const docShell = { body: {}, head: { appendChild() {} }, querySelectorAll: () => [], querySelector: () => null,
+      createElement: () => ({}) /* 顶层样式注入：textContent 赋值 + head.appendChild，纯对象即可 */ };
+    // 执行源与组装一致：组件层本体 + 13 片段 §2（组件多半注册在片段里，只跑本体必然大面积漏报）
+    const fullComp = [compSrc, ...pieceS2].join("\n");
+    (new Function("globalThis", "MutationObserver", "document", fullComp + "\n;globalThis.__dxc = DXC;"))(sandbox, MOShell, docShell);
+    DXC = sandbox.__dxc;
+    if (!DXC || !DXC.render) throw new Error("DXC 未导出或缺 render 表");
+  } catch (e) { fail("组件层沙盒执行失败（语法错/顶层依赖缺失）：" + e.message); }
+  if (DXC) {
+    const regKinds = Object.keys(DXC).filter(k => k !== "render" && k !== "mount" && DXC[k] && typeof DXC[k] === "object");
+    for (const kind of regKinds)
+      if (typeof DXC.render[kind] !== "function") fail(`组件 kind「${kind}」有注册表但 render 缺渲染器（挂载会显示缺注册占位）`);
+    const regRefs = new Set(), usedRefs = new Set();
+    for (const kind of regKinds)
+      for (const key of Object.keys(DXC[kind])) {
+        if (!DXC[kind][key] || typeof DXC[kind][key] !== "object") fail(`组件 ${kind}/${key} 配置应为非空对象`);
+        regRefs.add(kind + "/" + key);
+      }
+    const figRefs = [];
+    for (const k of Object.keys(LEVELS)) {
+      const fig = LEVELS[k].lesson && LEVELS[k].lesson.fig;
+      if (!fig) continue;
+      for (const m of fig.matchAll(/data-dxc='(\w+)' data-key='(\w+)'/g)) figRefs.push([k, m[1], m[2]]);
+    }
+    let miss = 0;
+    for (const [lv, kind, key] of figRefs) {
+      usedRefs.add(kind + "/" + key);
+      if (!regRefs.has(kind + "/" + key)) { fail(`${lv} fig 引用未注册组件：${kind}/${key}`); miss++; }
+    }
+    const orphans = [...regRefs].filter(r => !usedRefs.has(r));
+    if (!miss) ok(`fig 对账：${figRefs.length} 个组件点位全部有注册（${regKinds.length} kind 执行式核对）`);
+    if (orphans.length) console.log(`  ⓘ 孤儿组件（注册未被 fig 引用）：${orphans.join(",")}`);
   }
-  const DXC_KINDS = new Set(["flip", "pick", "sort", "grow"]);
-  let miss = 0;
-  for (const [lv, kind, key] of figRefs) {
-    if (!DXC_KINDS.has(kind)) { fail(`${lv} fig kind 未知：${kind}`); miss++; }
-    if (!regKeys.has(key)) { fail(`${lv} fig 引用未注册组件：${key}`); miss++; }
-  }
-  const orphans = [...regKeys].filter(k => !figRefs.some(r => r[2] === k));
-  if (!miss) ok(`fig 对账：${figRefs.length} 个组件点位全部有注册（kind∈4 种）`);
-  if (orphans.length) console.log(`  ⓘ 孤儿组件（注册未被 fig 引用）：${orphans.join(",")}`);
 }
 
 // --- 3b. 门厅对账：index.html 道法卡 data-total 与聚合后关数×3 一致（两条独立维护线，漂移会让总星条失真） ---

@@ -2669,9 +2669,12 @@ for (const [bk, bn] of [["g1","一"],["g2","二"],["g3","三"],["g4","四"],["g5
 
 /* ================= 状态 ================= */
 const LS_KEY = "aitutor_v2";
+let lastPushed = null; // 本页最后一次落盘的序列化串：save 时若 localStorage 已不是它，说明别的标签页写过——先并入再落盘（防双标签页 last-write-wins 互相吞进度）
 let state = load();
 function load() {
-  const v2 = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { return null; } })();
+  const raw = (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })();
+  lastPushed = raw; // 启动基线：此后他页的写入都能被 save 识别并合并
+  const v2 = (() => { try { return JSON.parse(raw); } catch (e) { return null; } })();
   if (v2 && v2.books) return v2;
   // v1 迁移：旧二年级进度
   let old = null;
@@ -2681,7 +2684,29 @@ function load() {
   if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }
   return s;
 }
-function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} /* 配额满/私密模式禁写：进度不落盘好过签栏/答题交互死锁（adversarial LOW） */ }
+function mergeBooks(dst, src) { // 并入他页进度；合并语义全部单调——星数取大、weak/skipped 并集，两页各自玩的关都保住
+  if (!src || typeof src !== "object" || !src.books || typeof src.books !== "object") return;
+  for (const b of Object.keys(src.books)) {
+    const s = src.books[b];
+    if (!s || typeof s !== "object") continue;
+    const d = dst.books[b] || (dst.books[b] = { stars: {}, weak: [], skipped: {} });
+    for (const lv of Object.keys(s.stars || {})) if ((d.stars[lv] | 0) < (s.stars[lv] | 0)) d.stars[lv] = s.stars[lv] | 0;
+    for (const w of Array.isArray(s.weak) ? s.weak : []) if (!d.weak.includes(w)) d.weak.push(w);
+    if (s.skipped && typeof s.skipped === "object" && !Array.isArray(s.skipped))
+      for (const k of Object.keys(s.skipped)) if (!d.skipped[k]) d.skipped[k] = s.skipped[k];
+  }
+}
+function save() {
+  try {
+    const stored = localStorage.getItem(LS_KEY);
+    if (lastPushed !== null && stored !== lastPushed) { // 他页写入痕迹：并入其进度再落盘，谁也不吞谁
+      try { mergeBooks(state, JSON.parse(stored)); } catch (e) {}
+    }
+    const out = JSON.stringify(state);
+    localStorage.setItem(LS_KEY, out);
+    lastPushed = out;
+  } catch (e) {} /* 配额满/私密模式禁写：进度不落盘好过签栏/答题交互死锁（adversarial LOW）；双标签页冲突见 mergeBooks */
+}
 function bookState() { if (!state.books[curBook]) state.books[curBook] = { stars: {}, weak: [], skipped: {} }; return state.books[curBook]; }
 // 跳级挑战通行标记：只解锁不给星——boss 解锁与 3 星语义都不受影响
 function skipPass(trail) { const sk = bookState().skipped; return !!(sk && sk[trail]); }
