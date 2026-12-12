@@ -18,6 +18,13 @@
     background:linear-gradient(180deg,#fdf7ea,#f8eeda); color:var(--ink); font-size:18px; line-height:1.5;
     overflow:hidden;
   }
+  /* 氛围光斑（kidscraft blur 光斑语言）：视口固定的四角彩色柔斑，克莱因蓝/橙/绿/陶土取自全站色；radial 边缘自软，不加 filter 省 GPU */
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+    background:
+      radial-gradient(24% 20% at 8% 14%, rgba(100,132,213,.11), transparent 70%),
+      radial-gradient(26% 22% at 94% 30%, rgba(238,158,51,.13), transparent 70%),
+      radial-gradient(24% 20% at 10% 70%, rgba(126,188,105,.11), transparent 70%),
+      radial-gradient(22% 18% at 90% 84%, rgba(232,112,96,.09), transparent 70%); }
   /* 远山带：固定在视口底的极淡层叠山丘，给卷轴一点纵深（z-index:-1 压背景、垫内容下） */
   body::after { content:""; position:fixed; left:0; right:0; bottom:0; height:14vh; pointer-events:none; z-index:-1; opacity:.55;
     background:
@@ -60,7 +67,7 @@
   .trail { position:relative; margin:0; padding:0 6px; }
   /* 段门牌：驿站牌坊（主题色描边），跳级挑战挂门牌上；说明文字跟门牌走；交替微倾=手作牌感 */
   /* eyebrow 小标签（kidscraft 式）：门牌上方橙色字距拉开小字；柔光层用主题色染色（有色投影，与描边同源） */
-  .eyebrow { font-size:11px; font-weight:800; letter-spacing:.28em; color:#c98a2e; margin:26px 0 0; padding-left:6px; animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
+  .eyebrow { font-size:11px; font-weight:800; letter-spacing:.28em; color:#c98a2e; margin:20px 0 0; padding-left:6px; animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
   .gate { display:flex; align-items:center; gap:8px; margin:5px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15), 0 9px 22px color-mix(in srgb, var(--tc) 26%, transparent), inset 0 1px 0 rgba(255,255,255,.8); font-size:16.5px; font-weight:700; transform:rotate(-.4deg); animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
   .trail:nth-child(even) .gate { transform:rotate(.4deg); }
   @keyframes gateIn { from { opacity:0; transform:translateX(-16px) rotate(-2.5deg); } }
@@ -68,51 +75,59 @@
   .gate .dot { width:14px; height:14px; border-radius:5px; flex:none; box-shadow:0 2px 0 rgba(74,59,42,.18); }
   .trail-note { color:var(--sub); font-size:12.5px; margin:6px 2px 0; }
   /* 竖向路径：节点沿中线左右摆（--sx），链线绝对定位贴气泡（渲染后 JS 量布局位画线，绕开名字区断层） */
-  .nodes { display:flex; flex-direction:column; align-items:flex-start; gap:26px; padding:48px 0 8px; } /* 顶部 48px 给 📍pin 星留位 */
-  .node { position:relative; z-index:1; width:96px; flex:none; margin-left:calc(50% + var(--sx, 0px) - 48px); display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:none; font-family:inherit; color:inherit; cursor:pointer; padding:0; animation:nodeIn .45s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); }
+  .nodes { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:24px; padding:44px 0 6px; } /* 顶部 44px 给 pin 星留位 */
+  /* 星星贴纸（kidscraft 贴纸语言）：节点空隙的淡金小星星，纯 CSS 伪元素不进 DOM；奇偶段左右交替贴边，避开 ±72px 摆动带 */
+  .trail .nodes::before, .trail .nodes::after { content:""; position:absolute; width:16px; height:16px; background:#eecb78; opacity:.6; pointer-events:none;
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+  .trail .nodes::before { right:5%; top:30%; transform:rotate(-12deg); }
+  .trail .nodes::after { left:4%; top:64%; transform:rotate(15deg); width:12px; height:12px; }
+  .trail:nth-child(even) .nodes::before { right:auto; left:6%; transform:rotate(10deg); }
+  .trail:nth-child(even) .nodes::after { left:auto; right:4%; }
+  /* 节点=步骤卡（kidscraft 步骤流语言）：icon 块左 + 名字/星右 + 当前站指引 pill；--sxr 只管方向（±1/0），振幅 --amp 由 .nodes 媒体查询响应式控制 */
+  .node { position:relative; z-index:1; width:min(340px, 78%); flex:none; margin-left:calc(50% + var(--sxr, 0) * var(--amp, 72px) - min(170px, 39%)); display:flex; flex-direction:row; align-items:center; gap:11px; text-align:left; background:var(--card); border:3px solid transparent; border-radius:18px; padding:9px 13px; font-family:inherit; color:inherit; cursor:pointer; box-shadow:0 4px 0 rgba(74,59,42,.15), 0 2px 8px rgba(74,59,42,.10); animation:nodeIn .45s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); }
   @keyframes nodeIn { from { transform:scale(.4) translateY(16px); opacity:0; } }
   .node .pin { position:absolute; top:-35px; left:50%; margin-left:-13px; width:26px; height:26px; z-index:1; filter:drop-shadow(0 2px 2px rgba(74,59,42,.28));
     animation:starPop .5s cubic-bezier(.34,1.56,.64,1) .35s backwards, starBounce 1.3s ease-in-out .85s infinite; }
   @keyframes starPop { from { transform:translateY(-22px) scale(.3); opacity:0; } }
   @keyframes starBounce { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-6px) rotate(7deg); } }
   .node .bubble {
-    width:66px; height:66px; border-radius:22px; display:flex; align-items:center; justify-content:center;
-    font-size:30px; background:var(--card); box-shadow:0 4px 0 rgba(74,59,42,.15), 0 2px 8px rgba(74,59,42,.10), inset 0 2px 0 rgba(255,255,255,.6);
-    border:3px solid transparent; transition:transform .15s;
+    width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:none;
+    font-size:26px; background:color-mix(in srgb, var(--tc) 9%, #fff); transition:transform .15s;
   }
   /* 桌面 hover 微交互：气泡上浮 / 跳级挑战与年级 tab 微亮提起（触屏不生效免粘连） */
   @media (hover:hover) {
-    .node:not(.locked):hover .bubble { transform:translateY(-3px); }
+    .node:not(.locked):hover { transform:translateY(-3px); }
     .skipbtn:not(.done):hover { filter:brightness(1.06); transform:translateY(-1px); }
     .btab:not(.on):hover { transform:translateY(-1px); }
     .homebtn:hover, .parentbtn:hover, .backbtn:hover { transform:translateY(-2px); box-shadow:0 5px 0 #e3d3a8, 0 12px 22px -8px rgba(74,59,42,.26); }
     .choice:not(.ok):not(.bad):hover { transform:translateY(-2px); border-color:var(--gold); }
     .numkey:hover { filter:brightness(1.04); transform:translateY(-1px); }
   }
-  .node:active .bubble { transform:translateY(2px) scale(.95); }
-  .node .name { font-size:13.5px; text-align:center; line-height:1.25; color:var(--ink); }
-  .node .stars { font-size:12px; letter-spacing:1px; color:var(--gold); min-height:15px; }
-  .node.locked .bubble { filter:grayscale(1); opacity:.45; box-shadow:none; transform:scale(.88); }
+  .node:active { transform:translateY(2px) scale(.99); }
+  .node .nmeta { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .node .name { font-size:15px; text-align:left; line-height:1.3; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .node .stars { font-size:12px; letter-spacing:1px; color:var(--gold); min-height:14px; }
+  .node.locked { background:color-mix(in srgb, var(--card) 52%, transparent); box-shadow:none; }
+  .node.locked .bubble { filter:grayscale(1); opacity:.45; transform:scale(.94); }
   .node.locked .name { color:var(--sub); }
-  .node.done .bubble { border-color:var(--tc); background:var(--card); background:color-mix(in srgb, var(--tc) 13%, #fff); }
-  .node.next .bubble { border-color:var(--gold); animation:breath 1.6s ease-in-out infinite; }
+  .node.done { border-color:color-mix(in srgb, var(--tc) 55%, transparent); background:color-mix(in srgb, var(--tc) 10%, #fff); }
+  .node.next { border-color:var(--gold); }
+  .node.next .bubble { animation:breath 1.6s ease-in-out infinite; }
+  .node .gopill { margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:5px; background:var(--gold); color:#fff; font-size:12px; font-weight:800; border-radius:9999px; padding:5px 11px; box-shadow:0 2px 0 rgba(74,59,42,.18); animation:breath 1.6s ease-in-out infinite; white-space:nowrap; }
   @keyframes breath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
   .link { position:absolute; height:3px; z-index:0; transform-origin:top left; background-repeat:no-repeat; background-size:100% 3px; background-image:repeating-linear-gradient(to right,#c9b48c 0 7px,transparent 7px 13px); animation:flow 1.3s linear infinite; } /* 渐变虚线：dash/间隔可控，斜转不断档；缓慢向线尾爬行=路在延伸 */
   @keyframes flow { to { background-position-x:13px; } }
   .trail.boss .link { background-image:repeating-linear-gradient(to right,#e3bd6e 0 7px,transparent 7px 13px); }
-  .trail.boss .node:not(.locked) .bubble { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
-  .pathend { flex:none; width:34px; height:34px; margin-left:calc(50% + var(--sx, 0px) - 14px); animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); filter:drop-shadow(0 2px 2px rgba(74,59,42,.18)); }
+  .trail.boss .node:not(.locked) { background:linear-gradient(160deg,#fff6dd,#ffe9b0); }
+  .trail.boss .node.done:not(.locked) { border-color:#e3bd6e; }
+  .pathend { flex:none; width:34px; height:34px; margin-left:calc(50% + var(--sxr, 0) * var(--amp, 72px) - 17px); animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); filter:drop-shadow(0 2px 2px rgba(74,59,42,.18)); }
   .pathend svg { width:100%; height:100%; display:block; }
   .pathend .flag { transform-box:fill-box; transform-origin:left center; animation:flagWave 1.6s ease-in-out infinite; }
   @keyframes flagWave { 0%,100% { transform:skewY(-4deg) scaleX(1); } 50% { transform:skewY(4deg) scaleX(.92); } }
   .trail.boss .pathend { animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards, floatY 5s ease-in-out 1.3s infinite; animation-delay:calc(var(--i)*70ms), 1.3s; } /* 毕业旗轻漂浮（kidscraft float 语言；普通旗不动，克制） */
-  /* mentor 地图开口（角色驱动）：next 节点旁白色对话气泡 + 轻漂浮；--sx 右摆节点气泡翻到左侧防窄屏溢出 */
-  .node .msay { position:absolute; top:-6px; left:calc(100% + 10px); width:max-content; max-width:150px; background:var(--card); border-radius:4px 16px 16px 16px; padding:7px 12px; font-size:13px; font-weight:700; color:var(--sub); box-shadow:0 3px 0 rgba(74,59,42,.12), 0 6px 16px rgba(74,59,42,.10); z-index:2; pointer-events:none; animation:msayIn .5s cubic-bezier(.34,1.45,.64,1) .55s backwards, floatY 5s ease-in-out 1.2s infinite; }
-  .node .msay::before { content:""; position:absolute; left:-6px; top:16px; border:6px solid transparent; border-right-color:var(--card); border-left:none; }
-  .node .msay.msay-l { left:auto; right:calc(100% + 10px); border-radius:16px 4px 16px 16px; }
-  .node .msay.msay-l::before { left:auto; right:-6px; border-left-color:var(--card); border-right:none; }
-  @keyframes msayIn { from { opacity:0; transform:translateY(8px) scale(.85); } }
+  /* 当前站指引改卡片内 gopill（卡片化后旁挂气泡在 640 容器里必然溢出，弃 msay 改卡内右侧金色 pill） */
   @keyframes floatY { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  @media (max-width:520px) { .nodes { --amp:30px; } } /* 窄屏收摆动振幅：卡片宽，小屏小幅摆（方向仍由 --sxr 决定） */
 
   /* 家长面板：地图右上角 icon 入口（与门厅左上角对称），点开是浮窗对话框 */
   .parentbtn { position:fixed; top:12px; right:max(12px, calc(50% - 360px)); z-index:5; background:#fffdf7; border:none; border-radius:9999px; padding:9px 14px; font-size:17px; font-family:inherit; cursor:pointer; box-shadow:0 3px 0 #e3d3a8, 0 8px 18px -8px rgba(74,59,42,.22); transition:transform .15s, box-shadow .15s; } /* 对齐 #app 内容区右上角（720px 档） */
@@ -2716,43 +2731,43 @@ function renderTrailsBox() {
     let html = `<div class="eyebrow" style="--gi:${ti}">${t.boss ? "最终站" : `第 ${ti + 1} 站`}</div><div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? ICONS.bolt + "已解锁全线" : ICONS.bolt + "跳级挑战"}</button>`}</div>`;
     if (t.note) html += `<div class="trail-note">${t.note}</div>`;
     html += `<div class="nodes">`;
-    const SX = [-52, 0, 52, 52, 0, -52]; // 往返摆动：相邻差恒 ≤52px，虚线坡度均匀
+    const SR = [-1, 0, 1, 1, 0, -1]; // 摆动方向比例（振幅由 CSS --amp 响应式：宽屏 72px / 窄屏 30px）；相邻差恒 ≤2 档，虚线坡度均匀
     t.levels.forEach((k, i) => {
       const L = LEVELS[k], s = starOf(k), un = unlocked(k);
       const cls = !un ? "locked" : (s >= 3 ? "done" : (s >= 1 ? "" : "next"));
       const starTxt = un ? ("★".repeat(s) + "☆".repeat(3 - s)) : "";
-      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};--sx:${SX[i % 6]}px">
-        ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span><span class='msay${SX[i % 6] === 52 ? " msay-l" : ""}'>${MENTOR.icon} ${LEVELS[k].boss ? "去毕业大阅兵！" : "今天去哪一站？"}</span>` : ""}
+      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};--sxr:${SR[i % 6]}">
+        ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span>` : ""}
         <span class="bubble">${un ? L.icon : ICONS.lock}</span>
-        <span class="name">${L.name}</span>
-        <span class="stars">${starTxt}</span>
+        <span class="nmeta"><span class="name">${L.name}</span><span class="stars">${starTxt}</span></span>
+        ${cls === "next" ? `<span class='gopill'>${MENTOR.icon} ${LEVELS[k].boss ? "毕业大阅兵！" : "今天去哪一站？"}</span>` : ""}
       </button>`;
     });
-    const fx = t.levels.length ? SX[(t.levels.length - 1) % 6] : 0; // 段尾旗与最后节点同列：旗接在路正下方
-    html += `<span class="pathend" style="--i:${t.levels.length};--sx:${fx}px"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
+    const fx = t.levels.length ? SR[(t.levels.length - 1) % 6] : 0; // 段尾旗与最后节点同列：旗接在路正下方
+    html += `<span class="pathend" style="--i:${t.levels.length};--sxr:${fx}"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
     html += `</div>`;
     sec.innerHTML = html;
     root.appendChild(sec);
     drawLinks(sec); // 链线补画须在挂载后：未入布局树的元素 offset* 全 0（实锤）
   }
   function drawLinks(sec) {
-    // 链线绝对定位贴气泡：量气泡布局位（offset* 不受入场动画 transform 影响），从 bubble 底画到下个 bubble 顶
-    const nb = [...sec.querySelectorAll(".node")], bub = nb.map(n => n.querySelector(".bubble"));
+    // 链线绝对定位贴卡片：量卡片布局位（offset* 不受入场动画 transform 影响），从卡底中点画到下卡顶中点
+    const nb = [...sec.querySelectorAll(".node")];
     const box = sec.querySelector(".nodes");
     for (let i = 0; i + 1 < nb.length; i++) {
-      const cx = nb[i].offsetLeft + bub[i].offsetLeft + bub[i].offsetWidth / 2;
-      const by = nb[i].offsetTop + nb[i].offsetHeight; // 线起点在节点底部（星星下方）：垂直段不穿名字文字
-      const cx2 = nb[i + 1].offsetLeft + bub[i + 1].offsetLeft + bub[i + 1].offsetWidth / 2;
-      const ty = nb[i + 1].offsetTop + bub[i + 1].offsetTop;
-      const dx = cx2 - cx, dy = Math.max(ty - by - 8, 14); // 两端各留 4px 让线从气泡后探出
+      const cx = nb[i].offsetLeft + nb[i].offsetWidth / 2;
+      const by = nb[i].offsetTop + nb[i].offsetHeight; // 线起点在卡片底部
+      const cx2 = nb[i + 1].offsetLeft + nb[i + 1].offsetWidth / 2;
+      const ty = nb[i + 1].offsetTop;
+      const dx = cx2 - cx, dy = Math.max(ty - by - 8, 14); // 两端各留 4px 让线从卡片后探出
       const ln = document.createElement("span"); ln.className = "link";
       ln.style.cssText = `left:${cx - 1.5}px;top:${by + 4}px;width:${Math.round(Math.hypot(dx, dy) * 10) / 10}px;transform:rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`; /* rotate 从 x 轴量起：atan2(y分量, x分量) */
       box.appendChild(ln);
     }
-    const flag = sec.querySelector(".pathend"); // 段尾旗线：最后气泡 → 旗杆，同列纯垂直
+    const flag = sec.querySelector(".pathend"); // 段尾旗线：最后卡片 → 旗杆，同列纯垂直
     if (flag && nb.length) {
-      const cx = nb[nb.length - 1].offsetLeft + bub[nb.length - 1].offsetLeft + bub[nb.length - 1].offsetWidth / 2;
-      const by = nb[nb.length - 1].offsetTop + nb[nb.length - 1].offsetHeight; // 同上：起点在节点底
+      const cx = nb[nb.length - 1].offsetLeft + nb[nb.length - 1].offsetWidth / 2;
+      const by = nb[nb.length - 1].offsetTop + nb[nb.length - 1].offsetHeight; // 同上：起点在卡片底
       const ln = document.createElement("span"); ln.className = "link";
       ln.style.cssText = `left:${cx - 1.5}px;top:${by + 4}px;width:${Math.max(flag.offsetTop - by - 8, 10)}px;transform:rotate(90deg)`; /* 垂直向下：向右的线顺时针转 90° */
       box.appendChild(ln);
