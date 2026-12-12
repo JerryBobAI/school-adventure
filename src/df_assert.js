@@ -82,6 +82,7 @@ try {
         const L = LEVELS[lv];
         if (!L) { fail(`${lv} 未注册`); continue; }
         if (L.trail !== t.key) fail(`${lv}.trail=${L.trail} 回指不一致（应 ${t.key}）`);
+        if (!L.lesson.care || !L.lesson.care.startsWith("小心：")) fail(`${lv} lesson 缺 care 或未以「小心：」开头`);
         const qz = buildQuiz(L);
         if (qz.length !== 5) fail(`${lv} quiz 应 5 题，实际 ${qz.length}`);
         for (const q of qz) {
