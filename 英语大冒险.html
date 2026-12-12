@@ -12,8 +12,9 @@
     --green:#5cb85c; --green-dk:#3d8b3d; --blue:#5aa9e6; --orange:#f4a259;
     --pink:#ef7b8e; --gold:#f5b841; --red:#e06c6c; --line:#eadcc3;
   }
-  html,body { height:100%; overflow:hidden; overscroll-behavior:none; } /* overflow:hidden 防 iOS 触摸滚动穿透（把 fixed 头部拖错位叠到内容上）；overscroll 兜橡皮筋 */
+  html { height:100%; overflow:hidden; overscroll-behavior:none; }
   body {
+    position:fixed; inset:0; width:100%; height:100%; overflow:hidden; overscroll-behavior:none; /* iOS 无视 body overflow:hidden 仍可整体拖动文档（真机实锤 2026-12-13），position:fixed 才真正锁死平移；滚动只留各屏 overflow-y:auto 容器 */
     font-family:"PingFang SC","Microsoft YaHei",sans-serif;
     background:linear-gradient(180deg,#fdf7ea,#f8eeda); color:var(--ink); font-size:18px; line-height:1.5;
     overflow:hidden;
