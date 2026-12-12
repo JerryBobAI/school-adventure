@@ -53,7 +53,7 @@
   .wallet { margin-left:auto; font-size:13px; font-weight:700; color:var(--gold); background:color-mix(in srgb, var(--gold) 12%, #fff); border-radius:999px; padding:3px 10px; }
   .vacbtn { border:none; background:#fffdf7; font-size:15px; cursor:pointer; padding:5px 11px; border-radius:9999px; box-shadow:0 2px 0 #e3d3a8; transition:transform .12s; }
   .vacbtn:active { transform:translateY(1px); box-shadow:0 1px 0 #e3d3a8; }
-  .rpets { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .rpets { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px; margin-top:10px; } /* 自适应列数：5 只宠物宽屏一排、窄屏 3+2 拉伸，末行不空格（原 repeat(3,1fr) 是 3 宠时代遗留） */
   .pet {
     border:none; background:color-mix(in srgb, var(--pc) 10%, #fff); border-radius:16px;
     padding:12px 4px 9px; cursor:pointer; font-family:inherit;
@@ -122,6 +122,18 @@
       <p>选一个学科，开始闯关！</p>
       <div class="totalbar" id="totalBar"></div>
     </div>
+    <section class="ranch" id="ranch">
+      <div class="rhead">
+        <span class="rtitle"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.1" fill="#c9962e"/><circle cx="6" cy="10.6" r="2" fill="#c9962e"/><circle cx="10" cy="7.8" r="2" fill="#c9962e"/><circle cx="14" cy="7.8" r="2" fill="#c9962e"/><circle cx="18" cy="10.6" r="2" fill="#c9962e"/></svg> 星星牧场</span>
+        <span class="wallet" id="petWallet"></span>
+        <button class="vacbtn" id="petVac" title="假期保护"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.8A8.2 8.2 0 0 1 9.2 4.2a8.2 8.2 0 1 0 10.6 10.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="rpets" id="rpets"></div>
+      <div class="rfoot">
+        <button class="dropstar" id="petDrop" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#ffc93c" stroke="#e0a52e" stroke-width="1.4" stroke-linejoin="round"/><path d="m18.6 15.6.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffc93c"/></svg> 地上有星星</button>
+        <span class="rmsg" id="rmsg">过关赚星星，喂饱小家伙们</span>
+      </div>
+    </section>
     <div class="cards">
       <a class="card" href="小学数学大冒险.html" style="--c:var(--blue)" data-ls="aitutor_v2" data-total="243">
         <span class="cicon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="16" height="16" rx="4.5" fill="var(--c)" stroke="#a5825a" stroke-width="1.8"/><path d="M10.5 14h7M14 10.5v7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="26" y="6" width="16" height="16" rx="4.5" fill="var(--c)" stroke="#a5825a" stroke-width="1.8" opacity=".82"/><path d="M30 14h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="6" y="26" width="16" height="16" rx="4.5" fill="var(--c)" stroke="#a5825a" stroke-width="1.8" opacity=".82"/><path d="M10 30l8 8M18 30l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="26" y="26" width="16" height="16" rx="4.5" fill="var(--c)" stroke="#a5825a" stroke-width="1.8"/><path d="M30 34h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="30.6" r="1.4" fill="#fff"/><circle cx="37" cy="37.4" r="1.4" fill="#fff"/></svg></span>
@@ -169,18 +181,6 @@
         <span class="cgo">›</span>
       </a>
     </div>
-    <section class="ranch" id="ranch">
-      <div class="rhead">
-        <span class="rtitle"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.1" fill="#c9962e"/><circle cx="6" cy="10.6" r="2" fill="#c9962e"/><circle cx="10" cy="7.8" r="2" fill="#c9962e"/><circle cx="14" cy="7.8" r="2" fill="#c9962e"/><circle cx="18" cy="10.6" r="2" fill="#c9962e"/></svg> 星星牧场</span>
-        <span class="wallet" id="petWallet"></span>
-        <button class="vacbtn" id="petVac" title="假期保护"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.8A8.2 8.2 0 0 1 9.2 4.2a8.2 8.2 0 1 0 10.6 10.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
-      </div>
-      <div class="rpets" id="rpets"></div>
-      <div class="rfoot">
-        <button class="dropstar" id="petDrop" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#ffc93c" stroke="#e0a52e" stroke-width="1.4" stroke-linejoin="round"/><path d="m18.6 15.6.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffc93c"/></svg> 地上有星星</button>
-        <span class="rmsg" id="rmsg">过关赚星星，喂饱三只小家伙</span>
-      </div>
-    </section>
     <div class="foot">离线可玩 · 双击即开 · 进度自动保存</div>
     <div class="pmask" id="pmask">
       <div class="pdialog" id="pdialog"></div>
@@ -325,7 +325,7 @@
     const el = document.getElementById("rmsg");
     el.textContent = t;
     clearTimeout(msgTimer);
-    msgTimer = setTimeout(() => { el.textContent = "过关赚星星，喂饱三只小家伙"; }, 2600);
+    msgTimer = setTimeout(() => { el.textContent = "过关赚星星，喂饱小家伙们"; }, 2600);
   }
 
   function petRender() {
