@@ -71,6 +71,13 @@
 - **克制范围**：结算不动（星队已是主角）、地图不动（金星 pin 已有）、challenge 答错即止逻辑不动（failChallenge 在 streak 清零之前 return，语义不变）
 - **验证**：数学/科学双学科 headless 探针（答对 fx 头像+连击词 DOM 断言+答错 sheet 标题）全绿零 pageerror；kx/pet/yw/yy 四套断言全绿
 
+## 地图一条主路重构（2026-12-12；四学科共引擎，方案 A 用户拍板）
+
+- **动机**：旧版 trail 横条两列平铺——每条 trail 实测仅 2-3 关，横条撑不起「路」的叙事；双列 grid 是收集册不是旅程，与线性解锁逻辑（上一关拿星才开下一关）拧着；宽屏 1160px 双列越宽越空；跳级挑战胶囊在 trail-head flex 里掉行成孤立浮元素。业界参照 Duolingo 2022 改版（并行格子→单一滚动主径，动机即选择瘫痪）
+- **结构**（`renderTrailsBox` 重写 + CSS 竖向化）：trail → 段门牌 `.gate`（主题色描边驿站牌坊，跳级挑战挂门牌右侧，trail-note 跟门牌走）→ 竖向 `.nodes`（节点沿中线摆动 `--sx`，序列 `[-52,0,52,52,0,-52]` 往返避免大跳）→ 段尾旗与最后节点同列；boss = 金门牌+毕业旗收尾；`#app` 收回 720px（宽屏卷轴两侧留白即地图感，1160px 档删除）
+- **链线绝对定位**（三轮迭代的关键）：线不进 flex 流——`drawLinks(sec)` 在 `root.appendChild(sec)` **之后**量气泡布局位（`offsetTop/offsetLeft` 不受入场动画 transform 影响；未挂载元素 offset 全 0 实锤），从节点底（星星下，不穿名字文字）画到下个气泡顶，角度 `atan2(dy,dx)`（CSS rotate 从 x 轴量起）、旗线 `rotate(90deg)`；虚线用 `repeating-linear-gradient`（dash 间隔可控，斜转不断档）
+- **验证**：`/tmp/map_probe.mjs` 三视口（375/900/2000）断言（gate/node/link 计数、旧 trail-head 绝迹、摆动+转角、next 节点视口内）× 四学科全绿零 pageerror；mentor 探针四学科（🦊🦌🦉🐸）回归全绿；pet 门厅回归全绿
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
