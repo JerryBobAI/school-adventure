@@ -61,6 +61,16 @@
 - **结算星队**：`.bigstars` 三颗 emoji ⭐ 换 `<hose-stars value="0" disabled>`，innerHTML 后 rAF 一帧调 `hs.set(stars)`（**value setter 是 quiet 直落终态没动画**，必须走非 quiet 的 `set`）；星星醒来/睡星打 Z/踢腿演出，reduced-motion 组件自带 calm 处理
 - **验证**：四学科页 `node --check` 全过 + kx_assert 全绿 + headless 截图（门厅/科学地图/结算星队/讲解卡/语文地图）零 pageerror；结算星队截图确认橡皮管演出生效且与奶油色调协调
 
+## 角色驱动第一波（2026-12-12；第二波 = 答题 mentor 反馈，克制范围）
+
+- **学科导师 MENTOR**：引擎级常量 `const MENTOR = { icon, name }`（数学版原生 🦊 小狐狸），yw/yy/kx 组装层各 replace 一行（assert count==1）：语文 🦌 小鹿、英语 🦉 猫头鹰、科学 🐸 小青蛙（蝌蚪变青蛙的科学课意象；牧场暂无科学宠物，讲解卡/答题反馈先行）——与门厅牧场 PET_META 同一套角色
+- **讲解卡头像变量化**：`.mface` 从写死 🦉 改 `${MENTOR.icon}`（四学科各自显示自己的导师）
+- **答对反馈 mentor 化**：`onCorrect` 加 `cur.streak` 连对计数；correct-fx 浮层加 `.cf-m` 导师头像（绝对定位右下角，`cfjump` 跳跃动画 0.55s）——从「系统夸你」变「小狐狸陪你欢呼」
+- **连对里程碑**：`streakWord(n)`——n≥3 且 3 的倍数时换连击词「N 连对！小狐狸都跳起来了！」，否则普通夸奖词池；答错清零
+- **答错弹层陪伴感**：两个 sheet（提示/讲解）标题加 `.mface-sm` 小头像（30px 圆底描边，与讲解卡 mface 同语言），文案改导师口吻（「小狐狸不着急，提示完了下面再试一次」「小狐狸陪你再看一次」）——温和不指责
+- **克制范围**：结算不动（星队已是主角）、地图不动（金星 pin 已有）、challenge 答错即止逻辑不动（failChallenge 在 streak 清零之前 return，语义不变）
+- **验证**：数学/科学双学科 headless 探针（答对 fx 头像+连击词 DOM 断言+答错 sheet 标题）全绿零 pageerror；kx/pet/yw/yy 四套断言全绿
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）

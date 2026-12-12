@@ -32,6 +32,10 @@ engine = "\n" + "\n".join(lines[i0:i1 + 1])
 assert engine.endswith("renderTabs(); renderTrailsBox();"), engine[-80:]
 assert 'const LS_KEY = "aitutor_v2";' in engine
 engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "yw_v1";')
+# 学科导师：语文 = 小鹿（与门厅牧场 PET_META.yw 对齐；讲解卡头像 + 答对欢呼 + 答错弹层同一名角色）
+mentor_old = 'const MENTOR = { icon: "🦊", name: "小狐狸" };'
+assert engine.count(mentor_old) == 1, "MENTOR 定义行应恰好 1 处"
+engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🦌", name: "小鹿" };')
 # 旧版 yw_v1 存档（只有 books.yw1）遇上 6 册版：totalStars 访问 state.books["yw2"].stars 崩——返回前补全新册
 old_v2ret = '  if (v2 && v2.books) return v2;'
 assert engine.count(old_v2ret) == 1
