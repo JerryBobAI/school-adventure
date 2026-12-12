@@ -162,6 +162,19 @@ bash /tmp/aitutor_shots.sh
 
 错题间隔重测、语音读题、情境随机化、采样音效、连对 2 次解除、boss 大阅兵、家长薄弱关、答对 780ms 定格、讲解卡游戏化、地图蜿蜒小路化（SVG 金星 + 主题旗）、全按钮动效音、年级条 2×3、通用演示播放器（10 个方法关逐帧 demo）、结构化竖式 `.vert`（进位小 1 按学校规范写右下角、算完变淡 `.cy.old`）、fig 图示**全量覆盖 81 关**（65 关 fig + 10 关 demo）、讲解卡语音朗读（喇叭 + 一年级自动读 + 口语化符号读法）、家长面板**掌握度热力图**（底色=星级、红点=错次）、采样音效扩充（wrong 答错温和双音 / fanfare boss 毕业号角，3 候选频谱画像挑选）、**g2.mul0 + g2.riddle1 gen 化**（mulIntro 三型轮换 / riddle 三人三物双射+唯一性校验）、**计算类静态题全量 gen 化**（一至六年级 52 道计算/参数化题换成 52 个生成器，静态 178→126，剩余全部为概念说理/图形观察/量感常识题）。
 
+## 道法学科全量铺开（2026-12-13，第五学科）
+
+- **14 本全搞定**：统编版《道德与法治》12 册（df1a~df6b）+ 习近平思想学生读本 2 册（dfd 低年级 6 讲 / dfg 高年级 14 讲）——第五学科《道法大冒险.html》，食材取自 `/tmp/df_txt/`（pdftotext -layout 提取的教材文本）
+- **管道五件套**（`src/df_*`，科学版 kx 同构改造）：`df_book_spec.md`（铺册规范）→ `df_data.js`（一上试水+工具函数）→ 13 个片段 `df_book_*.js`（单文件两节 §1 数据/§2 组件，锚点切分）→ `df_aggregate.js`（12 教材册聚合 6 年级入口，**读本册不聚合、排序块保序垫底**——kx 版会删丢，这是道法版唯一结构差异）→ `df_components.js`（DXC 注册表+四 kind 渲染，df1a 五组件）+ `df_assert.js`（结构/118 生成器×100 轮/67 fig↔组件对账/语义锚点/boss 覆盖）+ `df_build.py`（LS_KEY=df_v1、MENTOR=🐼小熊猫、无旧档迁移只留缺册补全、boss=道法小标兵、朗读册 df1）
+- **结构**：聚合后 8 册 / 84 普通关（教材 6×12 + 读本 2×6）/ 92 关×3=276 星；每册 5~9 个 DGENP 生成器（全部 agent 自检 300 轮+我复验 50 轮）；df4a 首用 grow 组件（坚持做家务）
+- **subagent 铺册纪律**：13 片段 3 并发起步（批 1）→ 用户明示收紧「2 个就行」→ 完成即补位保持 2 并发（全局 CLAUDE.md 已收紧 ≤2）；每片段交付后我复验（spec 自检+拼接禁项 grep+命名纪律）再入库
+- **门厅**：第五学科卡（--pink 天平徽章、data-total=276）+ PET_META 加 🐸小青蛙（gold，科学）/🐼小熊猫（pink，道法）+ 叫声 tones 两段（square 波蛙鸣/中频双音熊猫哼）+「三只小家伙」文案动态化
+- **踩坑实录**：① dfg 片段组件 key 写成 `dfgXxx`（spec 要求 `dgXxx`）——sed 机械替换修正，fig data-key 同步；② df_assert 生成器归属检查按聚合前册键（df1b）查聚合后 BOOKS（只有 df1）——改 `m[1].slice(1,2)` 取年级字符
+
+## 教学页滚动穿透修复（2026-12-13 同日）
+
+用户真机反馈「教学页面滚动后头部与内容叠一起」（iOS Safari）：`html,body` 只设 height:100% 无 overflow:hidden——iOS 触摸滚动穿透到 `overflow:hidden` 的 `#level`（hidden 容器仍可被拖动的 iOS 特性），把固定头部拖错位叠到内容上；`.stage` 作为 flex 子项缺 `min-height:0`，滚动域失守。**骨架源头修三处**（小学数学大冒险.html，五学科组装继承）：body 加 `overflow:hidden + overscroll-behavior:none`、`#level`/`.stage` 加 `min-height:0`（stage 另加 `overscroll-behavior:contain` 断滚动链）——五产物全部重组装，df/kx 双断言回归全绿。桌面 headless 无法完全模拟 iOS 触摸链，待真机复验。
+
 ## 下一步候选（2026-12-12 会话定性）
 
 - **真机触屏验证**（先做）：iOS Safari 真机过一遍——禁双击缩放/长按框选/浮窗滚动穿透，只有真机能暴露；局域网 `http://<Mac IP>:8642/` 直连
