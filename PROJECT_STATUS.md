@@ -112,6 +112,14 @@
 - **门厅 index.html**：pdbtn pill+硬边+hover 三件套；disabled「吃饱啦」灰底 #eae0cd 柔和字 #9a8c74 去投影（原 #d8cdb8+白字又灰又怪）；vacbtn 裸 emoji → 白底圆钮
 - **验证**：wave2_probe/mentor_probe 全绿；四学科 h1+eyebrow grep 断言各就各位；截图目检 hero/顶部钮/宠物对话框/金光脉冲
 
+### 第四波：UI 图标去 emoji 化（同日；用户澄清「整体 icon 优化，不一定只能用 emoji」）
+
+- **分层策略**：系统 chrome 图标自绘 SVG（纸艺语言：棕描边 #a5825a + 暖填充 + round linejoin，与段尾旗/pin 星同族）；**内容级 emoji 保留**（81 关隐喻 icon、mentor 角色、宠物、庆祝 emoji——它们是内容语义，换 SVG 反而丢信息）
+- **学科版 6 icon**：homebtn=小房子（金墙白门）、parentbtn=双人剪影（替换蓝系 👨‍👩‍👧）、speakbtn=金喇叭+声波弧 ×2、skipbtn=金色闪电 ×2 分支、locked node=灰棕挂锁+锁孔、starbar/quizhead 计星=金星（复用 pin 星路径）；engine 段 `ICONS` 常量 + head 静态区 inline SVG；`.icon` em 缩放基类随字号
+- **门厅 4 徽章**：数学=四色运算符田字格、语文=书卷、英语=Aa 对话气泡、科学=锥形烧瓶——`fill="var(--c)"` 联动卡色（inline SVG 继承 CSS custom property），统一棕描边
+- **未换**：★☆ 文本符号（观感干净）、← 返回箭头（字符非 emoji）、boss trail name 里的 🏆（在数据字符串里，CSS 够不着，收益低）
+- **验证**：探针全绿；截图目检顶部三 icon/锁定节点挂锁/门厅四徽章/讲解卡喇叭全过
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
