@@ -45,22 +45,8 @@ assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
 # （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
 
-# --- 3. 语音双语化：听音题用 en-US，其余 zh-CN ---
-# 3a. pickVoice 同时备好英文 voice
-old_pickvoice = '    ZH_VOICE = vs.find(v => v.lang === "zh-CN") || vs.find(v => v.lang.startsWith("zh")) || null;'
-assert old_pickvoice in engine
-engine = engine.replace(old_pickvoice, old_pickvoice + '\n    EN_VOICE = vs.find(v => v.lang === "en-US") || vs.find(v => v.lang.startsWith("en")) || null;')
-assert 'let ZH_VOICE = null;' in engine
-engine = engine.replace('let ZH_VOICE = null;', 'let ZH_VOICE = null, EN_VOICE = null;')
-
-# 3b. speak 按文本切换（纯英文 → en-US；含中文 → zh-CN）
-old_speak = '''    if (ZH_VOICE) u.voice = ZH_VOICE;
-    u.lang = "zh-CN"; u.rate = 0.85; u.pitch = 1.05;'''
-assert old_speak in engine
-new_speak = '''    const isEn = /[A-Za-z]/.test(text) && !/[\\u4e00-\\u9fa5]/.test(text);
-    if (isEn && EN_VOICE) u.voice = EN_VOICE; else if (ZH_VOICE) u.voice = ZH_VOICE;
-    u.lang = isEn ? "en-US" : "zh-CN"; u.rate = 0.85; u.pitch = 1.05;'''
-engine = engine.replace(old_speak, new_speak)
+# --- 3. 语音双语化 ---
+# （3a/3b 补丁已毕业：真源 speak() 现原生按文本切中/英文 voice——2026-12-12 收编回引擎，组装层不再打补丁）
 
 # 3c. speakQ：听音题（Q.en）只读英文发音——选项朗读会泄漏答案
 old_speakq = '''function speakQ(Q) {
@@ -102,7 +88,11 @@ assert engine.startswith("\n/* ================= 状态 ================= */"), 
 engine = boss_block + engine[len("\n/* ================= 状态 ================= */"):]
 engine = "\n" + engine
 
-# --- 5. 组装 ---
-out = head + "\n<script>\n" + data + "\n" + engine + "\n</script>\n</body>\n</html>\n"
+# --- 5. 组件层（kx_components 核心 + 英语注册表） ---
+comp = open(os.path.join(_HERE, "kx_components.js")).read()
+comp_yy = open(os.path.join(_HERE, "yy_components.js")).read()
+
+# --- 6. 组装 ---
+out = head + "\n<script>\n" + data + "\n" + engine + "\n" + comp + "\n" + comp_yy + "\n</script>\n</body>\n</html>\n"
 open(OUT, "w").write(out)
 print(f"OK {len(out)} bytes -> {OUT}")

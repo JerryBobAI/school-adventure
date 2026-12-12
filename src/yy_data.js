@@ -286,7 +286,7 @@ Object.assign(LEVELS, {
     lesson: { tag: "底层逻辑 1", title: "书包里的五件宝贝",
       say: "上学五件宝：<b>pencil（铅笔）</b>写字、<b>ruler（尺子）</b>画线、<b>schoolbag（书包）</b>装书、<b>book（书本）</b>阅读、还有 <b>teacher（老师）</b>教我们本领。<br>说「我有一支铅笔」是 <b>I have a pencil.</b>——英语把「有」放在句子最前面，先说 I（我），再说 have（有）。",
       care: "小心：<b>schoolbag 是 school + bag</b>——school（学校）+ bag（包），两个词拼一起就是「书包」！英语很多长词都是这样拼出来的。",
-      fig: "<div style='font-size:44px;text-align:center;letter-spacing:16px'>✏️ 📏 🎒</div><div style='font-size:44px;text-align:center;letter-spacing:16px;margin-top:6px'>📖 🧑‍🏫</div><div style='text-align:center;margin-top:6px;font-size:17px'>pencil · ruler · schoolbag · book · teacher</div><div class='figcap'>上学五件宝——每天见面，见一次念一次名字</div>" },
+      fig: "<div class='kxc' data-kxc='flip' data-key='yy_school'></div>" },
     quiz: [
       { gen: () => GEN.w2cn(W_SCHOOL) }, { gen: () => GEN.cn2w(W_SCHOOL) }, { gen: () => GEN.pic2w(W_SCHOOL) },
       { gen: () => GEN.missSeq(W_SCHOOL) },
@@ -310,7 +310,7 @@ Object.assign(LEVELS, {
     lesson: { tag: "底层逻辑 1", title: "脸上五兄弟",
       say: "脸上五兄弟：<b>eye（眼睛）</b>看世界、<b>ear（耳朵）</b>听声音、<b>nose（鼻子）</b>闻味道、<b>mouth（嘴巴）</b>吃饭说话，还有整张 <b>face（脸）</b>。<br>英语的 eye 常用复数 <b>eyes</b>——因为我们有两只眼睛！眼睛有两个，耳朵也有两个，所以 ear 说成 ears。",
       care: "小心：<b>eye 和 ear 开头都是 e</b>，最容易混！记住：eye 中间有两个 e 像两只眼睛；ear 多一个 r，听声音的耳朵要竖起来。",
-      fig: "<div style='font-size:44px;text-align:center;letter-spacing:16px'>👁️ 👂 👃</div><div style='font-size:44px;text-align:center;letter-spacing:16px;margin-top:6px'>👄 🙂</div><div style='text-align:center;margin-top:6px;font-size:17px'>eye · ear · nose · mouth · face</div><div class='figcap'>脸上五兄弟——照镜子指一指，念一个摸一个</div>" },
+      fig: "<div class='kxc' data-kxc='flip' data-key='yy_face'></div>" },
     quiz: [
       { gen: () => GEN.w2cn(W_FACE) }, { gen: () => GEN.cn2w(W_FACE) }, { gen: () => GEN.pic2w(W_FACE) },
       { q: "一个人有几只 ear（耳朵）？", type: "nums", ans: 2, hint: "照照镜子——耳朵一边一只，一共 2 只，所以英语常说 ears。" },
@@ -336,7 +336,7 @@ Object.assign(LEVELS, {
     lesson: { tag: "底层逻辑 1", title: "五位动物朋友",
       say: "动物森林五朋友：<b>cat（猫）</b>喵喵、<b>dog（狗）</b>汪汪、<b>bird（鸟）</b>叽叽、<b>monkey（猴子）</b>爬树、<b>tiger（老虎）</b>森林之王。<br>说「我喜欢猫」是 <b>I like cats.</b>——I like 后面的动物用复数（加 s），因为喜欢的是一类猫，不是一只。",
       care: "小心：<b>cat 和 tiger 都是猫科</b>，但个头差得多——cat 是家里的小猫，tiger 是山大王。别把 tiger 认成大花猫！",
-      fig: "<div style='font-size:44px;text-align:center;letter-spacing:16px'>🐱 🐶 🐦</div><div style='font-size:44px;text-align:center;letter-spacing:16px;margin-top:6px'>🐵 🐯</div><div style='text-align:center;margin-top:6px;font-size:17px'>cat · dog · bird · monkey · tiger</div><div class='figcap'>五位动物朋友——叫一声它们的名字试试</div>" },
+      fig: "<div class='kxc' data-kxc='flip' data-key='yy_animal'></div>" },
     quiz: [
       { gen: () => GEN.w2cn(W_ANIMAL) }, { gen: () => GEN.cn2w(W_ANIMAL) }, { gen: () => GEN.pic2w(W_ANIMAL) },
       { gen: () => GEN.missSeq(W_ANIMAL) },
@@ -384,7 +384,7 @@ Object.assign(LEVELS, {
     lesson: { tag: "底层逻辑 1", title: "五种基本色",
       say: "彩虹五色卡：<b>red（红色）、yellow（黄色）、blue（蓝色）、green（绿色）、black（黑色）</b>。<br>问颜色用 <b>What colour is it?（它是什么颜色？）</b>，回答直接说颜色词：<b>It's red.（它是红色）</b>。<br>颜色词是形容词，站在名词前面：a red apple = 一个红苹果。",
       care: "小心：<b>green 和 red 都能说「绿灯红灯」</b>——过马路看灯：green light 走，red light 停。<b>blue 还能表示「难过」</b>，但一年级先记住它就是蓝色。",
-      fig: "<div style='font-size:44px;text-align:center;letter-spacing:16px'>🔴 🟡 🔵 🟢 ⚫</div><div style='text-align:center;margin-top:6px;font-size:18px'>red · yellow · blue · green · black</div><div class='figcap'>五色卡——说说你书包是什么颜色</div>" },
+      fig: "<div class='kxc' data-kxc='tint' data-key='yy_colour'></div>" },
     quiz: [
       { gen: () => GEN.w2cn(W_COLOUR) }, { gen: () => GEN.pic2w(W_COLOUR) }, { gen: () => GEN.hear2w(W_COLOUR) },
       { gen: () => GEN.missSeq(W_COLOUR) },

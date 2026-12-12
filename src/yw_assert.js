@@ -226,6 +226,18 @@ console.log("== 专属抽查 ==");
     }
   }
   bossBad === 0 ? ok("6 册 boss 混抽 180 轮正常") : fail(`boss 混抽 ${bossBad} 次异常`);
+
+  // trail 双向引用：每关声明的 trail 必须是 levels 里含它的那条主线
+  // （2026-12-12 实锤：yw2 册 12 关 trail 错一号 → indexOf -1 → 永久锁死，守门员此前不查这项）
+  let trailBad = 0, trailN = 0;
+  for (const [k, L] of Object.entries(LEVELS)) {
+    if (!L.trail) continue;
+    trailN++;
+    const book = Object.values(BOOKS).find(b => (b.trails || []).some(t => (t.levels || []).includes(k)));
+    const t = book && book.trails.find(t => t.key === L.trail);
+    if (!t || !t.levels.includes(k)) trailBad++;
+  }
+  trailBad === 0 ? ok(`trail 双向引用 ${trailN} 关一致`) : fail(`trail 双向引用 ${trailBad} 处错位`);
 }
 
 console.log(errors.length ? `\nFAILED: ${errors.length} 处` : "\nALL_PASS");
