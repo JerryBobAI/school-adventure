@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8">
+<!-- 截图探针：写 localStorage 后跳转学科页（?m=kx3 切年级 / ?m=old 注入旧二上试水存档防白屏回归） -->
+<script>
+const m = new URLSearchParams(location.search).get("m") || "kx1";
+if (m === "old") localStorage.setItem("kx_v1", JSON.stringify({ lastBook: "kx2", books: { kx2: { stars: { "kx2.zai1": 3 }, weak: [] } } }));
+else localStorage.setItem("kx_v1", JSON.stringify({ lastBook: m, books: {} }));
+location.replace("../科学大冒险.html");
+</script>
