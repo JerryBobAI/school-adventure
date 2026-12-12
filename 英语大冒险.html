@@ -40,15 +40,17 @@
   .btab.on { background:#4a3b2a; color:#fff; border-color:#4a3b2a; box-shadow:0 3px 0 #33281b; }
   .btab.on:active { box-shadow:0 1px 0 #33281b; }
   .btab .bs { font-size:12.5px; font-weight:400; opacity:.8; margin-left:4px; }
-  .trail { position:relative; margin:18px 0 8px; padding:0 6px; }
-  /* 主线网格：宽屏双列铺满，窄屏自然回落单列；boss 线永远独占整行 */
-  #trails { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,460px),1fr)); column-gap:24px; align-items:start; }
-  .trail.boss { grid-column:1 / -1; }
-  .trail-head { font-size:17px; font-weight:700; margin:20px 0 4px; display:flex; align-items:center; gap:8px; }
-  .trail-head .dot { width:14px; height:14px; border-radius:5px; flex:none; box-shadow:0 2px 0 rgba(74,59,42,.18); }
-  .nodes { display:flex; align-items:flex-start; gap:6px; overflow-x:auto; padding:46px 10px 8px 4px; scrollbar-width:none; }
-  .nodes::-webkit-scrollbar { display:none; }
-  .node { position:relative; width:96px; flex:none; display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:none; font-family:inherit; color:inherit; cursor:pointer; padding:0; animation:nodeIn .45s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); }
+  /* ===== 地图：一条主路（竖向卷轴）——解锁逻辑本就线性，UI 叙事对齐内容 ===== */
+  #trails { max-width:640px; margin:0 auto; }
+  .trail { position:relative; margin:0; padding:0 6px; }
+  /* 段门牌：驿站牌坊（主题色描边），跳级挑战挂门牌上；说明文字跟门牌走 */
+  .gate { display:flex; align-items:center; gap:8px; margin:26px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15); font-size:16.5px; font-weight:700; }
+  .trail.boss .gate { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
+  .gate .dot { width:14px; height:14px; border-radius:5px; flex:none; box-shadow:0 2px 0 rgba(74,59,42,.18); }
+  .trail-note { color:var(--sub); font-size:12.5px; margin:6px 2px 0; }
+  /* 竖向路径：节点沿中线左右摆（--sx），链线绝对定位贴气泡（渲染后 JS 量布局位画线，绕开名字区断层） */
+  .nodes { display:flex; flex-direction:column; align-items:flex-start; gap:26px; padding:48px 0 8px; } /* 顶部 48px 给 📍pin 星留位 */
+  .node { position:relative; z-index:1; width:96px; flex:none; margin-left:calc(50% + var(--sx, 0px) - 48px); display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:none; font-family:inherit; color:inherit; cursor:pointer; padding:0; animation:nodeIn .45s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); }
   @keyframes nodeIn { from { transform:scale(.4) translateY(16px); opacity:0; } }
   .node .pin { position:absolute; top:-35px; left:50%; margin-left:-13px; width:26px; height:26px; z-index:1; filter:drop-shadow(0 2px 2px rgba(74,59,42,.28));
     animation:starPop .5s cubic-bezier(.34,1.56,.64,1) .35s backwards, starBounce 1.3s ease-in-out .85s infinite; }
@@ -67,14 +69,13 @@
   .node.done .bubble { border-color:var(--tc); background:var(--card); background:color-mix(in srgb, var(--tc) 13%, #fff); }
   .node.next .bubble { border-color:var(--gold); animation:breath 1.6s ease-in-out infinite; }
   @keyframes breath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-  .link { flex:none; width:46px; height:0; border-top:3px dashed #c9b48c; border-radius:2px; }
-  .trail.boss .link { border-top-color:#e3bd6e; }
+  .link { position:absolute; height:3px; z-index:0; transform-origin:top left; background-repeat:no-repeat; background-size:100% 3px; background-image:repeating-linear-gradient(to right,#c9b48c 0 7px,transparent 7px 13px); } /* 渐变虚线：dash/间隔可控，斜转不断档 */
+  .trail.boss .link { background-image:repeating-linear-gradient(to right,#e3bd6e 0 7px,transparent 7px 13px); }
   .trail.boss .node:not(.locked) .bubble { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
-  .pathend { flex:none; width:34px; height:34px; animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); filter:drop-shadow(0 2px 2px rgba(74,59,42,.18)); }
+  .pathend { flex:none; width:34px; height:34px; margin-left:calc(50% + var(--sx, 0px) - 14px); animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); filter:drop-shadow(0 2px 2px rgba(74,59,42,.18)); }
   .pathend svg { width:100%; height:100%; display:block; }
   .pathend .flag { transform-box:fill-box; transform-origin:left center; animation:flagWave 1.6s ease-in-out infinite; }
   @keyframes flagWave { 0%,100% { transform:skewY(-4deg) scaleX(1); } 50% { transform:skewY(4deg) scaleX(.92); } }
-  .trail-note { color:var(--sub); font-size:13px; margin-top:2px; }
 
   /* 家长面板：地图右上角 icon 入口（与门厅左上角对称），点开是浮窗对话框 */
   .parentbtn { position:fixed; top:12px; right:max(12px, calc(50% - 360px)); z-index:5; background:#f4ead7; border:none; border-radius:12px; padding:9px 12px; font-size:17px; font-family:inherit; cursor:pointer; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区右上角（720px 档） */
@@ -194,16 +195,13 @@
   .fw { position:absolute; font-size:30px; animation:fw 1.4s ease-out both; }
   @keyframes fw { 0% { transform:translateY(0) scale(.6); opacity:1 } 100% { transform:translateY(-46vh) scale(1.4); opacity:0 } }
   @media (min-width:700px){
-    .nodes{ gap:16px 14px } .node{ width:110px } .node .bubble{ width:74px; height:74px }
+    .node .bubble{ width:74px; height:74px; font-size:34px }
     .booktabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; margin:12px auto 4px; max-width:520px; } /* 6 个年级固定 2 行 × 3 个，避免 5+1 捧行 */
   }
-  /* 宽屏放开地图宽度：地图双列铺满，答题视图与家长面板仍按 720 舒适行宽居中 */
+  /* 宽屏：一条主路收进 720 舒通行宽（卷轴两侧留白即地图感），答题视图显式 720 防 flex 收缩（top 收缩成 453px 实锤） */
   @media (min-width:1000px){
-    #app { max-width:1160px }
-    .homebtn { left:max(12px, calc(50% - 580px)) } /* 宽屏档对齐 1160px 内容区左上角 */
-    #level .top { width:720px; max-width:calc(100% - 24px); margin:10px auto 0 } /* 显式宽：flex 容器里 margin:auto 会禁用 stretch，max-width 钳不出同宽（top 收缩成内容宽 453px 实锤） */
+    #level .top { width:720px; max-width:calc(100% - 24px); margin:10px auto 0 }
     #level .stage { width:720px; max-width:calc(100% - 24px); margin-left:auto; margin-right:auto; padding-left:0; padding-right:0 } /* 与标题条严格同宽：答题卡/讲解卡不再窄一截 */
-    .parentbtn { right:max(12px, calc(50% - 580px)) } /* 宽屏档对齐 1160px 内容区右上角 */
   }
 </style>
 </head>
@@ -1992,25 +1990,52 @@ function renderTrailsBox() {
     const sec = document.createElement("div");
     sec.className = "trail" + (t.boss ? " boss" : "");
     sec.style.setProperty("--tc", t.color);
-    // 蜿蜒小路：节点高低交错，虚线段随坡度转向，末尾放个家/奖杯
+    // 一条主路：节点沿中线左右摆（往返序列避免大跳），段尾旗收口；链线渲染后按气泡布局位补画
     const sk = !t.boss && skipPass(t.key);
-    let html = `<div class="trail-head"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div><div class="nodes">`;
+    let html = `<div class="gate"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
+    if (t.note) html += `<div class="trail-note">${t.note}</div>`;
+    html += `<div class="nodes">`;
+    const SX = [-52, 0, 52, 52, 0, -52]; // 往返摆动：相邻差恒 ≤52px，虚线坡度均匀
     t.levels.forEach((k, i) => {
       const L = LEVELS[k], s = starOf(k), un = unlocked(k);
       const cls = !un ? "locked" : (s >= 3 ? "done" : (s >= 1 ? "" : "next"));
       const starTxt = un ? ("★".repeat(s) + "☆".repeat(3 - s)) : "";
-      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};margin-top:${i % 2 ? 44 : 0}px">
+      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};--sx:${SX[i % 6]}px">
         ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span>` : ""}
         <span class="bubble">${un ? L.icon : "🔒"}</span>
         <span class="name">${L.name}</span>
         <span class="stars">${starTxt}</span>
       </button>`;
-      if (i < t.levels.length - 1) html += `<span class="link" style="margin-top:54px;transform:rotate(${i % 2 ? -22 : 22}deg)"></span>`;
     });
-    html += `<span class="pathend" style="--i:${t.levels.length};margin-top:${t.levels.length % 2 ? 62 : 28}px"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
-    html += `</div><div class="trail-note">${t.note}</div>`;
+    const fx = t.levels.length ? SX[(t.levels.length - 1) % 6] : 0; // 段尾旗与最后节点同列：旗接在路正下方
+    html += `<span class="pathend" style="--i:${t.levels.length};--sx:${fx}px"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
+    html += `</div>`;
     sec.innerHTML = html;
     root.appendChild(sec);
+    drawLinks(sec); // 链线补画须在挂载后：未入布局树的元素 offset* 全 0（实锤）
+  }
+  function drawLinks(sec) {
+    // 链线绝对定位贴气泡：量气泡布局位（offset* 不受入场动画 transform 影响），从 bubble 底画到下个 bubble 顶
+    const nb = [...sec.querySelectorAll(".node")], bub = nb.map(n => n.querySelector(".bubble"));
+    const box = sec.querySelector(".nodes");
+    for (let i = 0; i + 1 < nb.length; i++) {
+      const cx = nb[i].offsetLeft + bub[i].offsetLeft + bub[i].offsetWidth / 2;
+      const by = nb[i].offsetTop + nb[i].offsetHeight; // 线起点在节点底部（星星下方）：垂直段不穿名字文字
+      const cx2 = nb[i + 1].offsetLeft + bub[i + 1].offsetLeft + bub[i + 1].offsetWidth / 2;
+      const ty = nb[i + 1].offsetTop + bub[i + 1].offsetTop;
+      const dx = cx2 - cx, dy = Math.max(ty - by - 8, 14); // 两端各留 4px 让线从气泡后探出
+      const ln = document.createElement("span"); ln.className = "link";
+      ln.style.cssText = `left:${cx - 1.5}px;top:${by + 4}px;width:${Math.round(Math.hypot(dx, dy) * 10) / 10}px;transform:rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`; /* rotate 从 x 轴量起：atan2(y分量, x分量) */
+      box.appendChild(ln);
+    }
+    const flag = sec.querySelector(".pathend"); // 段尾旗线：最后气泡 → 旗杆，同列纯垂直
+    if (flag && nb.length) {
+      const cx = nb[nb.length - 1].offsetLeft + bub[nb.length - 1].offsetLeft + bub[nb.length - 1].offsetWidth / 2;
+      const by = nb[nb.length - 1].offsetTop + nb[nb.length - 1].offsetHeight; // 同上：起点在节点底
+      const ln = document.createElement("span"); ln.className = "link";
+      ln.style.cssText = `left:${cx - 1.5}px;top:${by + 4}px;width:${Math.max(flag.offsetTop - by - 8, 10)}px;transform:rotate(90deg)`; /* 垂直向下：向右的线顺时针转 90° */
+      box.appendChild(ln);
+    }
   }
   root.querySelectorAll(".node").forEach(b => {
     b.addEventListener("click", () => {
@@ -2020,8 +2045,8 @@ function renderTrailsBox() {
     });
   });
   root.querySelectorAll(".skipbtn").forEach(b => b.addEventListener("click", () => startChallenge(b.dataset.t)));
-  const nx = root.querySelector(".node.next"); // 把 📍 当前关滚到可见处
-  if (nx && nx.scrollIntoView) nx.scrollIntoView({ behavior: "instant", inline: "center", block: "nearest" });
+  const nx = root.querySelector(".node.next"); // 把 📍 当前关滚到可见处（竖向主路按垂直居中）
+  if (nx && nx.scrollIntoView) nx.scrollIntoView({ behavior: "instant", block: "center" });
   const bk = bookState();
   // 薄弱关聚合：按关计错次数取 top3，附该关易错点（lesson.care）当陪练提示
   const agg = {};
