@@ -1,6 +1,29 @@
-# PROJECT_STATUS — 学习大冒险（数学 + 语文 + 英语）
+# PROJECT_STATUS — 学习大冒险（数学 + 语文 + 英语 + 科学）
 
 更新：2026-12-12
+
+## 科学大冒险（2026-12-12 新增；二上试水同日铺满 1-6 年级）
+
+- **`科学大冒险.html`**：**6 个年级入口（与其他学科门厅一致）**——每级一册 = 上册 3 线 + 下册 3 线 + boss 综合大阅兵（13 关 39 星，共 78 关 234 星）；门厅科学卡 `data-total=234`
+- **双层结构**：片段按教材 **12 册**写（`src/kx_book_<册key>.js`，kx1a~kx6b，二上试水 kx2 先期验收），组装时 `src/kx_aggregate.js` 聚合成 6 册——关卡键 `kx{g}a.*`/`kx{g}b.*`→`kx{g}.*`（**b 册同词撞车自动 +b 消歧**：三上三下都有 air 线，kx3b.air1→kx3.air1b）、trail 键 a 册保号 b 册顺延 +3、boss 每级一条全年级 12 关混抽；**末尾按年级清空重插固定 1→6 排序**（kx2 是数据层最早声明的键，对已有键赋值不改变插入位，不重排会「二、一、三…」）；kx_build.py 与 kx_assert.js 共读该文件（单一权威）
+- **教材底座**（人教版科学，每册精选 3 个最核心单元，制作类/操作性单元牺牲）：11 册片段由 11 个并行 agent 精读教材 PDF 产出（spec 见 `src/kx_book_spec.md`——双节结构 §1 数据层 / §2 组件层、命名纪律、quiz 编排、文案爬坡），二上骨架在 `src/kx_data.js`（工具函数 + 资料池 + KGENP 生成器 + LEVELS）
+- **生成器**：KGENP 共 101 个（二上老 7 个 + 新册册段前缀 k1aSenseP 等 94 个）；防撞车模式轮换取样袋（k4aBag/k4bBag/k2bFresh）避开最近两题
+- **组件层**：53 个 fig 点位（flip 翻卡 / pick 投桶 / sort 排序 / grow 浇水），新册配置由组装层**整包 `Object.assign(KXC,{...})` 括号配平自动转 per-kind 分发**（kind 级 assign 会整包替换注册表冲掉其他册组件，2026-12-12 一下册实锤）
+- **存档迁移**（聚合改名不丢进度）：load 内 v2ret 处 12 册旧档一键迁年级册——kx1a/kx1b→kx1、kx2b→kx2……stars/weak 键前缀重写，试水档 kx2 星原样保留；缺册补全防 totalStars 踩空
+- **组装**：`src/kx_build.py`——片段 §2 锚点切分拼接；聚合胶水拼 data 段末尾；`curBook==="g1"` 一年级朗读分支改 `kx1`；默认册 kx1；boss 6 册循环注册；探针 `src/kx_probe.html`（`?m=kx3a` 切册 / `?m=old` 注入旧二上试水档）
+- **验证**：`src/kx_assert.js`（聚合 6 册结构互引 72 关 / KGENP 全量 101×100 轮 / fig↔组件对账读组装成品 / 二上语义锚点 / boss 6 册各 200 轮覆盖 12/12 关）全绿 + Playwright（12 册逐关组件回归 62 点位全 done 0 错误；6 tab 渲染、旧档迁移 kx1a→kx1/kx3b→kx3 键修正、试水档保留）全过
+- **事故记录**：① 11 个 agent 并发 spawn 6 个陆续 429——纪律「并发 subagent ≤3 一批」已上全局 CLAUDE.md（用户指定）；② 片段 §2 整包 assign 形态（9 个文件）由组装层配平转换兜底，spec 示例已统一 per-kind；③ 聚合首版三上/三下 air 线同词撞键互覆盖（72→70 关、回指串线）——撞车消歧 + 查表式映射修复，断言抓住
+
+## 星星牧场（2026-12-12 新增；门厅每日回访体系）
+
+- **`index.html` 门厅新增「星星牧场」**：三学科宠物（数学🦊小狐狸 / 语文🦌小鹿 / 英语🦉猫头鹰）各自只吃对应学科的星，喂谁 = 今天学什么——每日钩子直接绑定学科均衡
+- **零钱包派生账本**（学科页零改动）：`余额 = 三科实收星总和(index.html 已有求和) + 历史捡星(pickedCount) − 已花(spentTotal)`，两边只增不减余额天然非负；实收星是掌握度记录不被消费，家长面板热力图语义不动（前提验证：三科 `if (stars > prev)` 单调不减）
+- **饱和度纯派生**（无定时器无库存）：`satBase − 20×漏喂天数` 现算，锚定 `lastFedDate`（喂了才算照顾）；**今天没喂过最高只能「蔫」**（happy 需 missed===0 且 ≥80，防「没喂却整天满状态」钩子失效）；漏 1 天蔫 80 / 3 天饿 40 / 5 天沉睡 0
+- **沉睡不死**：唤醒价 10 + 每多睡一天 +5 封顶 20；唤醒后 3 天恢复期喂食上限 70（喂不满、彩蛋不触发 =「花更多时间弥补」落地）；漏喂又睡语义保持
+- **防死锁 + 防挫败**：每日散落星（免费 1 颗，钱包永续）；首次沉睡免费唤醒；家长请假（🌙 1/3/7 天，假期冻结、假期后从假期末日续算）；文案纪律——「有点想你」「你回来啦」，永不指责不倒计时
+- **彩蛋**：三只今天都喂过且 ≥80 →「牧场合奏」（一天一次，纯情感反馈不产星，经济只有过关一个进水口）
+- **组装**：index.html 单文件内嵌（CSS/HTML/JS 三段追加）；`src/pet_assert.js` 提取门厅脚本 stub DOM 后测纯函数（29 断言全绿：衰减曲线/假期/唤醒恢复/钱包/迁移兜底）+ `src/pet_shots.mjs` Playwright 八态截图（happy/蔫/饿/沉睡/恢复/假期/喂食浮窗/请假浮窗）
+- 会话拍板三决策：零钱包消耗（不动掌握度）/ 沉睡不死（慢恢复）/ 三学科牧场（方案 B，A 独宠是降级 fallback，C 图鉴是二期扩展）
 
 ## 英语大冒险（2026-12-12 新增；同日扩至 1-6 年级）
 
@@ -11,6 +34,7 @@
 - **emoji 配图纪律**：词条 `[en, cn, emoji]`，无贴切图配 null（不进图题池）——一年级把错误联想记住比没图更糟
 - **组装**：`src/yy_data.js` + `src/yy_build.py`（LS_KEY=`yy_v1` / 默认册 yy1 / **v2ret 旧存档补全 6 册** / 徽章 ABCD / 语音双语化 / boss 6 册循环）；`yy_probe.html` 探针（?m=yy3 切册 / ?m=old 注入旧数学数据）
 - **验证**：`src/yy_assert.js`（6 册结构互引 + GEN/GENP 各×100 轮 + 定点抽查 + boss 混抽 180 轮）+ `src/yy_shots.sh`（四态截图，HTTP 同源）全绿
+- **五色卡 tint 化（2026-12-12）**：讲解卡图示可交互——kxc 组件层新增通用组件 `tint`（`src/kx_components.js`：一排可点色球/图标，点击弹跳 + en-US 朗读 + 中文冒泡 + 词行高亮，hover 放大亮起；音效走 KXC_STEP 音阶递进，科学/英语组装共用）；`src/yy_components.js` 注册 `tint.yy_colour`（数据源 `W_COLOUR`）；五色卡 fig 换 kxc 占位（`src/yy_data.js`）后重新组装，`yy_assert.js` 全绿 + Playwright 交互验证（渲染 5 球 / 弹跳 / 冒泡「蓝色」/ 高亮 / speechSynthesis 调用链）全过零报错
 
 ## 语文大冒险（2026-12-12；同日扩至 1-6 年级）
 
@@ -26,6 +50,16 @@
 - **防撞纪律**：池条目自带硬编码干扰（生成器只做去调防撞与乱序）；双解句干扰只放安全项（比喻+夸张混合句不放「夸张」作干扰）；文言释义干扰避开近义；`ddP` 讲解按答案分支（不在错误句式上示范）
 - **组装**：`src/yw_data.js`（2228 行）+ `src/yw_build.py`（head 文案 1-6 年级 / **v2ret 旧存档补全** / boss 6 册循环，yw1 特判 trail "ywtb"）；`yw_probe.html` 探针（?m=yw3 / ?m=old 注入旧一年级存档）
 - **验证**：`src/yw_assert.js`（6 册结构互引 119 关/61 线/6 boss + GEN 22 / GENP 18 各×100 轮 + 池合法性定点：多音字两音带调不同、文言释义≠干扰、gsJieP 500 轮接句正确 + boss 混抽 180 轮）+ `src/yw_shots.sh`（四态截图：yw3 地图 / yw5 修辞卡 / 旧存档无白屏 / yw6 文言卡）全绿
+
+## 视觉风格第一轮（2026-12-12；ui-hub 调研后立项，渐进强化不重构）
+
+- **调研结论**：儿童学习站正确方向 = 角色驱动 + chunky 粗描边 + 地图即世界 + 微奖励动效（Duolingo/Khan Kids 公式）；ui-hub 两候选各有硬伤——rubber-hose（橡皮管卡通）气质复古做旧只取零件、looseleaf 是 React 生态只能抄技法；**决定渐进强化不整体重构**（四学科共引擎 + 53 fig 点位 + 验证管线，换皮回归面过大）
+- **chunky 厚度推广**（数学版 CSS 单点改、三学科组装自动带）：`.choice`/`.numkey`/`.speakbtn`/`.skipbtn`/`.btab`/`.node .bubble` 全部加底部厚度边（`0 3px 0 #d9c9a8` 系，与已有 `.bigbtn` 同语言）+ `:active` 下沉位移（translateY 2px + 厚度 1px）—— Duolingo 按压手感核心
+- **地图蜿蜒强化**：节点交错 34→44px、虚线角 ±16→±22°、连接点/旗子 margin 同步（`renderTrailsBox` 引擎层，四学科统一）
+- **手绘点缀**：`.lesson-card` 与门厅 `a.card` 不规则圆角（四角半径微扰 `24px 20px 26px 22px / ...`）、门厅 body feTurbulence 淡纸纹（opacity .05，z-index 5 盖普通内容不盖浮窗）
+- **`src/hose_rating.js`**：rubber-hose rating 的 3 星中文 fork（MIT，单文件 vanilla WC，`<hose-stars>`）——5→3 星、错峰帧距 3→4.3（24fps 下 ≈179ms/颗，对齐结算 star 音效 180ms 间隔）、画布收窄 `size() [200,210]`、LINES 中文化；注入位置=引擎段尾行 `renderTabs(); renderTrailsBox();` 之前（kx/yw/yy 组装以该尾行为 engine 段末锚，注入在内侧即四学科全带）
+- **结算星队**：`.bigstars` 三颗 emoji ⭐ 换 `<hose-stars value="0" disabled>`，innerHTML 后 rAF 一帧调 `hs.set(stars)`（**value setter 是 quiet 直落终态没动画**，必须走非 quiet 的 `set`）；星星醒来/睡星打 Z/踢腿演出，reduced-motion 组件自带 calm 处理
+- **验证**：四学科页 `node --check` 全过 + kx_assert 全绿 + headless 截图（门厅/科学地图/结算星队/讲解卡/语文地图）零 pageerror；结算星队截图确认橡皮管演出生效且与奶油色调协调
 
 ## 数学大冒险现状
 

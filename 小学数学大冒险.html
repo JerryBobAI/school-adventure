@@ -34,8 +34,11 @@
   .btab {
     border:2.5px solid var(--line); background:var(--card); color:var(--sub);
     border-radius:999px; padding:8px 16px; font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+    box-shadow:0 3px 0 #d9c9a8; transition:transform .1s, box-shadow .1s;
   }
-  .btab.on { background:#4a3b2a; color:#fff; border-color:#4a3b2a; }
+  .btab:active { transform:translateY(2px); box-shadow:0 1px 0 #d9c9a8; }
+  .btab.on { background:#4a3b2a; color:#fff; border-color:#4a3b2a; box-shadow:0 3px 0 #33281b; }
+  .btab.on:active { box-shadow:0 1px 0 #33281b; }
   .btab .bs { font-size:12.5px; font-weight:400; opacity:.8; margin-left:4px; }
   .trail { position:relative; margin:18px 0 8px; padding:0 6px; }
   /* 主线网格：宽屏双列铺满，窄屏自然回落单列；boss 线永远独占整行 */
@@ -53,10 +56,10 @@
   @keyframes starBounce { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-6px) rotate(7deg); } }
   .node .bubble {
     width:66px; height:66px; border-radius:22px; display:flex; align-items:center; justify-content:center;
-    font-size:30px; background:var(--card); box-shadow:0 3px 10px rgba(74,59,42,.12);
+    font-size:30px; background:var(--card); box-shadow:0 4px 0 rgba(74,59,42,.15), 0 2px 8px rgba(74,59,42,.10);
     border:3px solid transparent; transition:transform .15s;
   }
-  .node:active .bubble { transform:scale(.92); }
+  .node:active .bubble { transform:translateY(2px) scale(.95); }
   .node .name { font-size:13.5px; text-align:center; line-height:1.25; color:var(--ink); }
   .node .stars { font-size:12px; letter-spacing:1px; color:var(--gold); min-height:15px; }
   .node.locked .bubble { filter:grayscale(1); opacity:.45; box-shadow:none; transform:scale(.88); }
@@ -103,7 +106,7 @@
   .backbtn { background:#f4ead7; border:none; border-radius:12px; padding:9px 14px; font-size:16px; font-family:inherit; color:var(--ink); }
   .homebtn { position:fixed; top:12px; left:max(12px, calc(50% - 360px)); z-index:5; display:inline-flex; align-items:center; gap:5px; background:#f4ead7; border-radius:12px; padding:9px 14px; font-size:16px; font-family:inherit; color:var(--ink); text-decoration:none; box-shadow:0 2px 0 #d9c9a8; } /* 对齐 #app 内容区左上角（720px 档），不贴视口死边 */
   .stage { flex:1; overflow-y:auto; padding:18px 16px 30px; }
-  .lesson-card { background:var(--card); border-radius:22px; padding:16px 18px 20px; box-shadow:0 3px 12px rgba(74,59,42,.1); animation:cardIn .5s cubic-bezier(.34,1.4,.64,1); transform-origin:50% 0; }
+  .lesson-card { background:var(--card); border-radius:24px 20px 26px 22px / 22px 26px 20px 24px; padding:16px 18px 20px; box-shadow:0 3px 12px rgba(74,59,42,.1); animation:cardIn .5s cubic-bezier(.34,1.4,.64,1); transform-origin:50% 0; }
   @keyframes cardIn { from { transform:scale(.62) rotate(-2.5deg); opacity:0; } }
   .lesson-hero { display:flex; justify-content:center; margin-bottom:8px; }
   .lesson-hero .hicon { width:86px; height:86px; border-radius:26px; background:linear-gradient(160deg,#fff3d6,#ffe9b5); border:3px solid #f2d48a; display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 4px 0 #e8c46f; animation:hiconPop .55s cubic-bezier(.34,1.56,.64,1) .12s backwards; }
@@ -115,8 +118,8 @@
   .lesson-card .say { flex:1; background:#fff8e8; border-radius:4px 16px 16px 16px; padding:12px 14px; font-size:16.5px; }
   .lesson-card .care { background:#fdeeea; border-radius:14px; padding:12px 14px 12px 42px; font-size:15.5px; margin-top:10px; position:relative; }
   .lesson-card .tellparent { background:#fff8e8; border:1.5px dashed #e8cf8e; border-radius:14px; padding:9px 13px; font-size:14px; color:var(--sub); margin-top:10px; }
-  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; }
-  .skipbtn:active { transform:scale(.94); }
+  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; box-shadow:0 2px 0 #e3d3a0; }
+  .skipbtn:active { transform:translateY(1px) scale(.97); box-shadow:0 1px 0 #e3d3a0; }
   .skipbtn.done { opacity:.45; }
   .lesson-card .care::before { content:"⚠️"; position:absolute; left:11px; top:11px; font-size:20px; }
   .lesson-card .care b { color:var(--red); }
@@ -149,20 +152,20 @@
   @keyframes cfpop { from { transform:scale(.45); opacity:0; } }
   .qrow { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; }
   .qtext { font-size:20px; font-weight:600; line-height:1.6; flex:1; }
-  .speakbtn { flex:0 0 44px; height:44px; border:none; border-radius:14px; background:var(--cream,#f6ead8); font-size:22px; cursor:pointer; transition:transform .12s; }
-  .speakbtn:active { transform:scale(.88); }
+  .speakbtn { flex:0 0 44px; height:44px; border:none; border-radius:14px; background:var(--cream,#f6ead8); font-size:22px; cursor:pointer; transition:transform .12s; box-shadow:0 3px 0 #d9c9a8; }
+  .speakbtn:active { transform:translateY(2px) scale(.92); box-shadow:0 1px 0 #d9c9a8; }
   .speakbtn.speaking { animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 50% { transform:scale(1.12); opacity:.7; } }
   .qfig { text-align:center; margin:4px 0 14px; }
   .choices { display:flex; flex-direction:column; gap:11px; }
-  .choice { border:2.5px solid var(--line); background:#fffdf7; border-radius:15px; padding:13px 15px; font-size:18.5px; font-family:inherit; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .15s, transform .1s; }
-  .choice:active { transform:scale(.98); }
+  .choice { border:2.5px solid var(--line); background:#fffdf7; border-radius:15px; padding:13px 15px; font-size:18.5px; font-family:inherit; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .15s, transform .1s, box-shadow .1s; box-shadow:0 3px 0 #d9c9a8; }
+  .choice:active { transform:translateY(2px) scale(.99); box-shadow:0 1px 0 #d9c9a8; }
   .choice .abc { display:inline-block; width:28px; height:28px; line-height:28px; text-align:center; background:var(--line); border-radius:9px; margin-right:10px; font-size:15px; font-weight:700; }
   .ansline { display:flex; align-items:center; gap:10px; margin:6px 0 12px; font-size:19px; }
   .ansbox { min-width:76px; height:46px; border:2.5px dashed var(--gold); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; background:#fffdf7; padding:0 12px; }
   .numrow { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:6px; }
-  .numkey { border:2.5px solid var(--line); background:#fffdf7; border-radius:14px; padding:13px 0; font-size:21px; font-weight:700; font-family:inherit; color:var(--ink); cursor:pointer; }
-  .numkey:active { background:#fff3d6; }
+  .numkey { border:2.5px solid var(--line); background:#fffdf7; border-radius:14px; padding:13px 0; font-size:21px; font-weight:700; font-family:inherit; color:var(--ink); cursor:pointer; box-shadow:0 3px 0 #d9c9a8; transition:transform .1s, box-shadow .1s; }
+  .numkey:active { background:#fff3d6; transform:translateY(2px); box-shadow:0 1px 0 #d9c9a8; }
   .numkey.ok { background:var(--green); color:#fff; border-color:var(--green-dk); }
   .numkey.del { background:#fdeeea; color:var(--red); }
   .veil { position:fixed; inset:0; background:rgba(60,45,25,.45); display:none; align-items:flex-end; justify-content:center; z-index:50; }
@@ -176,6 +179,7 @@
   .result h2 { font-size:24px; margin:10px 0 6px; }
   .result .msg { color:var(--sub); font-size:16px; }
   .bigstars { font-size:44px; letter-spacing:6px; margin:14px 0; }
+  .bigstars hose-stars { width:168px; }
   .bigstars .off { filter:grayscale(1); opacity:.35; }
   .star-pop { display:inline-block; animation:pop .5s cubic-bezier(.2,1.6,.4,1) both; }
   .star-pop:nth-child(2){ animation-delay:.18s } .star-pop:nth-child(3){ animation-delay:.36s }
@@ -2672,15 +2676,15 @@ function renderTrailsBox() {
       const L = LEVELS[k], s = starOf(k), un = unlocked(k);
       const cls = !un ? "locked" : (s >= 3 ? "done" : (s >= 1 ? "" : "next"));
       const starTxt = un ? ("★".repeat(s) + "☆".repeat(3 - s)) : "";
-      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};margin-top:${i % 2 ? 34 : 0}px">
+      html += `<button class="node ${cls}" data-k="${k}" style="--i:${i};margin-top:${i % 2 ? 44 : 0}px">
         ${cls === "next" ? `<span class='pin'><svg viewBox='0 0 24 24'><path d='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z' fill='#ffc93c' stroke='#fff' stroke-width='1.7' stroke-linejoin='round'/><circle cx='9.2' cy='9.6' r='1.5' fill='#fff' opacity='.75'/></svg></span>` : ""}
         <span class="bubble">${un ? L.icon : "🔒"}</span>
         <span class="name">${L.name}</span>
         <span class="stars">${starTxt}</span>
       </button>`;
-      if (i < t.levels.length - 1) html += `<span class="link" style="margin-top:50px;transform:rotate(${i % 2 ? -16 : 16}deg)"></span>`;
+      if (i < t.levels.length - 1) html += `<span class="link" style="margin-top:54px;transform:rotate(${i % 2 ? -22 : 22}deg)"></span>`;
     });
-    html += `<span class="pathend" style="--i:${t.levels.length};margin-top:${t.levels.length % 2 ? 52 : 18}px"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
+    html += `<span class="pathend" style="--i:${t.levels.length};margin-top:${t.levels.length % 2 ? 62 : 28}px"><svg viewBox='0 0 32 32'><rect x='12.6' y='3.5' width='3.2' height='25' rx='1.6' fill='#a5825a'/><ellipse cx='14.2' cy='28.6' rx='7' ry='2' fill='#e8dcc0'/><circle cx='14.2' cy='4' r='2.4' fill='#c99a55'/><path class='flag' d='M15.8 5.2 L28.5 9 L15.8 13 Z' style='fill:var(--tc)'/></svg></span>`;
     html += `</div><div class="trail-note">${t.note}</div>`;
     sec.innerHTML = html;
     root.appendChild(sec);
@@ -2947,13 +2951,13 @@ function finishLevel() {
     playSfx("clear", [() => beep(523, .15, "sine", .06), () => beep(659, .15, "sine", .06), () => beep(784, .3, "sine", .07)]);
   }
   if (stars >= 3 && !LEVELS[cur.key].boss) fireworks();
-  // 星星逐颗「叮」：与 .star-pop 错峰动画（0/.18/.36s）对齐，视听同拍
+  // 星星逐颗「叮」：180ms 间隔对齐 hose-stars 逐颗醒来（4.3 帧/颗 ≈179ms），视听同拍
   for (let i = 0; i < stars; i++) setTimeout(() => playSfx("star", [() => beep(1320 + i * 240, .12, "sine", .05)]), 100 + i * 180);
   const nxt = nextOf(cur.key);
   const st = document.getElementById("stage");
   st.innerHTML = `<div class="result">
     <div class="emoji">${stars === 3 ? "🎉" : stars === 2 ? "😄" : "💪"}</div>
-    <div class="bigstars">${[1, 2, 3].map(i => `<span class="star-pop ${i <= stars ? "" : "off"}">⭐</span>`).join("")}</div>
+    <div class="bigstars"><hose-stars value="0" disabled label="本关星星"></hose-stars></div>
     <h2>${stars === 3 ? "全部一次答对，太棒了！" : stars === 2 ? "完成！有小题目多想了一次" : "过关！（再玩一次可以拿更多星星）"}</h2>
     <div class="msg">${stars < 3 ? "提示：一次答对不靠提示才能拿满 3 星哦" : "下一关已解锁"}</div>
     <div class="rowbtns">
@@ -2962,6 +2966,8 @@ function finishLevel() {
       <button class="bigbtn ghost" id="goMap">回地图 🏔️</button>
     </div>
   </div>`;
+  // 星队逐颗醒来：rAF 一帧等组件 ready，set 非 quiet 才有苏醒动画（value setter 是 quiet 直落终态）
+  requestAnimationFrame(() => { const hs = st.querySelector("hose-stars"); if (hs && hs.ready) hs.set(stars); });
   st.scrollTop = 0;
   document.getElementById("goMap").addEventListener("click", goHome);
   if (bookState().weak.length) document.getElementById("goReview").addEventListener("click", startReview);
