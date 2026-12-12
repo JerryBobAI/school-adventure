@@ -15,9 +15,21 @@
   html,body { height:100%; }
   body {
     font-family:"PingFang SC","Microsoft YaHei",sans-serif;
-    background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
+    background:linear-gradient(180deg,#fdf7ea,#f8eeda); color:var(--ink); font-size:18px; line-height:1.5;
     overflow:hidden;
   }
+  /* 远山带：固定在视口底的极淡层叠山丘，给卷轴一点纵深（z-index:-1 压背景、垫内容下） */
+  body::after { content:""; position:fixed; left:0; right:0; bottom:0; height:14vh; pointer-events:none; z-index:-1; opacity:.55;
+    background:
+      radial-gradient(55% 130% at 12% 105%, #ecdcbc 0 58%, transparent 60%),
+      radial-gradient(48% 110% at 52% 108%, #f1e3c4 0 58%, transparent 60%),
+      radial-gradient(60% 140% at 92% 106%, #e6d3a8 0 58%, transparent 60%); }
+  /* 滚动条：全站细纸棕（地图/答题/家长浮窗统一）——标准属性走新 Chrome Fluent thin，webkit 伪元素兜底老浏览器 */
+  * { scrollbar-width:thin; scrollbar-color:#cbb389 transparent; }
+  ::-webkit-scrollbar { width:9px; height:9px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#dcc9a4; border-radius:9px; border:2px solid #f8eeda; }
+  ::-webkit-scrollbar-thumb:hover { background:#cbb389; }
   #app { height:100%; display:flex; flex-direction:column; max-width:720px; margin:0 auto; }
 
   /* ---------- 首页 ---------- */
@@ -43,8 +55,10 @@
   /* ===== 地图：一条主路（竖向卷轴）——解锁逻辑本就线性，UI 叙事对齐内容 ===== */
   #trails { max-width:640px; margin:0 auto; }
   .trail { position:relative; margin:0; padding:0 6px; }
-  /* 段门牌：驿站牌坊（主题色描边），跳级挑战挂门牌上；说明文字跟门牌走 */
-  .gate { display:flex; align-items:center; gap:8px; margin:26px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15); font-size:16.5px; font-weight:700; }
+  /* 段门牌：驿站牌坊（主题色描边），跳级挑战挂门牌上；说明文字跟门牌走；交替微倾=手作牌感 */
+  .gate { display:flex; align-items:center; gap:8px; margin:26px 0 0; padding:10px 14px; background:#fff8e8; border:3px solid var(--tc); border-radius:16px; box-shadow:0 4px 0 rgba(74,59,42,.15), 0 9px 20px rgba(74,59,42,.10), inset 0 1px 0 rgba(255,255,255,.8); font-size:16.5px; font-weight:700; transform:rotate(-.4deg); animation:gateIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--gi, 0)*90ms); }
+  .trail:nth-child(even) .gate { transform:rotate(.4deg); }
+  @keyframes gateIn { from { opacity:0; transform:translateX(-16px) rotate(-2.5deg); } }
   .trail.boss .gate { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
   .gate .dot { width:14px; height:14px; border-radius:5px; flex:none; box-shadow:0 2px 0 rgba(74,59,42,.18); }
   .trail-note { color:var(--sub); font-size:12.5px; margin:6px 2px 0; }
@@ -58,8 +72,14 @@
   @keyframes starBounce { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-6px) rotate(7deg); } }
   .node .bubble {
     width:66px; height:66px; border-radius:22px; display:flex; align-items:center; justify-content:center;
-    font-size:30px; background:var(--card); box-shadow:0 4px 0 rgba(74,59,42,.15), 0 2px 8px rgba(74,59,42,.10);
+    font-size:30px; background:var(--card); box-shadow:0 4px 0 rgba(74,59,42,.15), 0 2px 8px rgba(74,59,42,.10), inset 0 2px 0 rgba(255,255,255,.6);
     border:3px solid transparent; transition:transform .15s;
+  }
+  /* 桌面 hover 微交互：气泡上浮 / 跳级挑战与年级 tab 微亮提起（触屏不生效免粘连） */
+  @media (hover:hover) {
+    .node:not(.locked):hover .bubble { transform:translateY(-3px); }
+    .skipbtn:not(.done):hover { filter:brightness(1.06); transform:translateY(-1px); }
+    .btab:not(.on):hover { transform:translateY(-1px); }
   }
   .node:active .bubble { transform:translateY(2px) scale(.95); }
   .node .name { font-size:13.5px; text-align:center; line-height:1.25; color:var(--ink); }
@@ -69,7 +89,8 @@
   .node.done .bubble { border-color:var(--tc); background:var(--card); background:color-mix(in srgb, var(--tc) 13%, #fff); }
   .node.next .bubble { border-color:var(--gold); animation:breath 1.6s ease-in-out infinite; }
   @keyframes breath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-  .link { position:absolute; height:3px; z-index:0; transform-origin:top left; background-repeat:no-repeat; background-size:100% 3px; background-image:repeating-linear-gradient(to right,#c9b48c 0 7px,transparent 7px 13px); } /* 渐变虚线：dash/间隔可控，斜转不断档 */
+  .link { position:absolute; height:3px; z-index:0; transform-origin:top left; background-repeat:no-repeat; background-size:100% 3px; background-image:repeating-linear-gradient(to right,#c9b48c 0 7px,transparent 7px 13px); animation:flow 1.3s linear infinite; } /* 渐变虚线：dash/间隔可控，斜转不断档；缓慢向线尾爬行=路在延伸 */
+  @keyframes flow { to { background-position-x:13px; } }
   .trail.boss .link { background-image:repeating-linear-gradient(to right,#e3bd6e 0 7px,transparent 7px 13px); }
   .trail.boss .node:not(.locked) .bubble { background:linear-gradient(160deg,#fff6dd,#ffe9b0); border-color:#e3bd6e; }
   .pathend { flex:none; width:34px; height:34px; margin-left:calc(50% + var(--sx, 0px) - 14px); animation:nodeIn .5s cubic-bezier(.34,1.45,.64,1) backwards; animation-delay:calc(var(--i)*70ms); filter:drop-shadow(0 2px 2px rgba(74,59,42,.18)); }
@@ -119,7 +140,7 @@
   .lesson-card .say { flex:1; background:#fff8e8; border-radius:4px 16px 16px 16px; padding:12px 14px; font-size:16.5px; }
   .lesson-card .care { background:#fdeeea; border-radius:14px; padding:12px 14px 12px 42px; font-size:15.5px; margin-top:10px; position:relative; }
   .lesson-card .tellparent { background:#fff8e8; border:1.5px dashed #e8cf8e; border-radius:14px; padding:9px 13px; font-size:14px; color:var(--sub); margin-top:10px; }
-  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; box-shadow:0 2px 0 #e3d3a0; }
+  .skipbtn { flex:none; background:color-mix(in srgb, var(--gold) 16%, #fff); color:#8a6410; border:none; border-radius:10px; padding:3px 9px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; margin-left:auto; box-shadow:0 2px 0 #e3d3a0; transition:transform .15s, filter .15s; }
   .skipbtn:active { transform:translateY(1px) scale(.97); box-shadow:0 1px 0 #e3d3a0; }
   .skipbtn.done { opacity:.45; }
   .lesson-card .care::before { content:"⚠️"; position:absolute; left:11px; top:11px; font-size:20px; }
@@ -3257,13 +3278,13 @@ function renderTrailsBox() {
   const B = BOOKS[curBook];
   const root = document.getElementById("trails");
   root.innerHTML = "";
-  for (const t of B.trails) {
+  for (const [ti, t] of B.trails.entries()) {
     const sec = document.createElement("div");
     sec.className = "trail" + (t.boss ? " boss" : "");
     sec.style.setProperty("--tc", t.color);
     // 一条主路：节点沿中线左右摆（往返序列避免大跳），段尾旗收口；链线渲染后按气泡布局位补画
     const sk = !t.boss && skipPass(t.key);
-    let html = `<div class="gate"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
+    let html = `<div class="gate" style="--gi:${ti}"><span class="dot" style="background:${t.color}"></span>${t.name}${t.boss ? "" : `<button class="skipbtn${sk ? " done" : ""}" data-t="${t.key}">${sk ? "⚡已解锁全线" : "⚡跳级挑战"}</button>`}</div>`;
     if (t.note) html += `<div class="trail-note">${t.note}</div>`;
     html += `<div class="nodes">`;
     const SX = [-52, 0, 52, 52, 0, -52]; // 往返摆动：相邻差恒 ≤52px，虚线坡度均匀
