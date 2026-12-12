@@ -76,7 +76,11 @@ engine = boss_block + engine[len("\n/* ================= 状态 ================
 # 引擎开头补一行（boss_block 已含状态头，替换后 engine 顶部即 boss 注释）
 engine = "\n" + engine
 
-# --- 4. 组装 ---
-out = head + "\n<script>\n" + data + "\n" + engine + "\n</script>\n</body>\n</html>\n"
+# --- 4. 组件层（kx_components 核心 + 语文注册表） ---
+comp = open(os.path.join(_HERE, "kx_components.js")).read()
+comp_yw = open(os.path.join(_HERE, "yw_components.js")).read()
+
+# --- 5. 组装 ---
+out = head + "\n<script>\n" + data + "\n" + engine + "\n" + comp + "\n" + comp_yw + "\n</script>\n</body>\n</html>\n"
 open(OUT, "w").write(out)
 print(f"OK {len(out)} bytes -> {OUT}")

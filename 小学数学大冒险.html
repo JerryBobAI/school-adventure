@@ -2747,6 +2747,7 @@ function openLevel(k) {
   showLesson();
 }
 function goHome() {
+  try { speechSynthesis.cancel(); } catch (e) {} // 返回地图立刻停读（backBtn/goMap/错题本退出三个入口都汇聚这里）
   document.getElementById("level").style.display = "none";
   document.getElementById("home").style.display = "block";
   renderTabs(); renderTrailsBox();
@@ -3082,22 +3083,30 @@ function playSfx(name, fallbacks) {
 }
 /* ================= 浮层 / 音效 / 烟花 ================= */
 /* ---------- 语音读题（speechSynthesis，离线零成本） ---------- */
-let ZH_VOICE = null;
+let ZH_VOICE = null, EN_VOICE = null;
 function pickVoice() {
   try {
     const vs = speechSynthesis.getVoices();
     ZH_VOICE = vs.find(v => v.lang === "zh-CN") || vs.find(v => v.lang.startsWith("zh")) || null;
+    // Mac/iOS 的 en 声音表前排全是 Albert/Bad News 等老式特效声——轻且难听；按白名单优先挑品质声，兜底排除特效名
+    const EN_GOOD = "Samantha Ava Karen Moira Tessa Allison Susan Tom Alex Daniel Flo Reed Sandy Shelley".split(" ");
+    EN_VOICE = EN_GOOD.map(n => vs.find(v => /^en/i.test(v.lang) && v.name.includes(n))).find(Boolean)
+      || vs.find(v => /^en/i.test(v.lang) && !/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Trinoids|Whisper|Wobble|Zarvox|Eddy|Grandma|Grandpa|Rocko|Superstar/.test(v.name)) || null;
   } catch (e) {}
 }
 if (typeof speechSynthesis !== "undefined") { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(text, btn) {
   try {
     speechSynthesis.cancel();
+    document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking")); // 打断时清掉上一个喇叭的脉动
+    const en = !/[一-鿿]/.test(text); // 无汉字 = 纯英文文本——中文声读英文含糊且轻，切英文声
     const u = new SpeechSynthesisUtterance(text);
-    if (ZH_VOICE) u.voice = ZH_VOICE;
-    u.lang = "zh-CN"; u.rate = 0.85; u.pitch = 1.05;
+    if (en) { if (EN_VOICE) { u.voice = EN_VOICE; u.lang = EN_VOICE.lang; } else u.lang = "en-US"; u.rate = 0.8; u.pitch = 1; }
+    else { if (ZH_VOICE) { u.voice = ZH_VOICE; u.lang = ZH_VOICE.lang; } else u.lang = "zh-CN"; u.rate = 0.85; u.pitch = 1.05; }
+    u.volume = 1;
     if (btn) { u.onstart = () => btn.classList.add("speaking"); u.onend = () => btn.classList.remove("speaking"); u.onerror = () => btn.classList.remove("speaking"); }
-    speechSynthesis.speak(u);
+    // cancel 异步生效，立即 speak 会被吞（iOS Safari/Chrome 实锤）——延迟一拍，保证点任何喇叭都能打断上一个
+    setTimeout(() => speechSynthesis.speak(u), 60);
   } catch (e) {}
 }
 function speakQ(Q) {
