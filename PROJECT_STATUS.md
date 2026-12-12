@@ -96,6 +96,14 @@
 - **未采纳**：跑马灯/波浪弧（纵向卷轴语义不符+纸艺易土）、星星行加 pill（进度指示非分类标签，克制）
 - **验证**：map_probe 四学科全绿（swings:false 为英语/科学每段 2 节点存量形态，--sx 恰好两值，非回归）；mentor_probe 答题链全通；滚底截图确认 boss「最终站」+ 金门牌淡金柔光
 
+### 第二波：mentor 开口 + boss 旗漂浮 + 全组件盘点（同日；用户指令「继续第二波，所有 UI 组件过一波」）
+
+- **组件盘点法**：28 项 UI 组件列表化逐一裁决（starbar/btab/gate/node/say/fx 等已达标 17 项不动；**numkey 数字键刻意保持方形**——键盘可辨识性优先于 pill 统一；care 条红系语义色不动）
+- **② mentor 地图开口**：`.msay` 白对话气泡（不对称圆角+尾巴三角，复用 `.say` 语言）挂 next 节点旁，`floatY` 5s 轻漂浮；boss 解锁换文案「去毕业大阅兵！」；`--sx` 右摆（52px）节点气泡翻左侧 `.msay-l`，375px 窄屏断言无溢出
+- **⑤ boss 旗漂浮**：`.trail.boss .pathend` 叠 `floatY`（nodeIn 后 1.3s 接管），普通段旗不动——「旗帜风中飘」语义比「门牌浮」自然，且不动 gate 微倾
+- **pill 补齐**：homebtn/parentbtn/backbtn（导航三钮）、speakbtn、resetbtn、choice `.abc` 字母块全圆化
+- **验证**：map_probe 四学科 + wave2_probe（msay 存在/位置/溢出/bossFloat 动画名/导航 9999px）+ mentor_probe 答题链，全绿零 pageerrors
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
