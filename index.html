@@ -61,6 +61,9 @@
   }
   .pet:active { transform:scale(.95); }
   .pemoji { line-height:1.2; }
+  .rtitle svg { width:1.15em; height:1.15em; vertical-align:-0.18em; }
+  .vacbtn svg { width:1.1em; height:1.1em; vertical-align:-0.15em; }
+  .dropstar svg { width:1.15em; height:1.15em; vertical-align:-0.18em; }
   .pname { font-size:13px; font-weight:700; }
   .pstate { font-size:11px; color:var(--sub); white-space:nowrap; }
   .pet.m-happy .pemoji { animation:petFloat 2.4s ease-in-out infinite; }
@@ -115,7 +118,7 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <h1>🎒 学习大冒险</h1>
+      <h1>学习大冒险</h1>
       <p>选一个学科，开始闯关！</p>
       <div class="totalbar" id="totalBar"></div>
     </div>
@@ -159,13 +162,13 @@
     </div>
     <section class="ranch" id="ranch">
       <div class="rhead">
-        <span class="rtitle">🐾 星星牧场</span>
+        <span class="rtitle"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.1" fill="#c9962e"/><circle cx="6" cy="10.6" r="2" fill="#c9962e"/><circle cx="10" cy="7.8" r="2" fill="#c9962e"/><circle cx="14" cy="7.8" r="2" fill="#c9962e"/><circle cx="18" cy="10.6" r="2" fill="#c9962e"/></svg> 星星牧场</span>
         <span class="wallet" id="petWallet"></span>
-        <button class="vacbtn" id="petVac" title="假期保护">🌙</button>
+        <button class="vacbtn" id="petVac" title="假期保护"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.8A8.2 8.2 0 0 1 9.2 4.2a8.2 8.2 0 1 0 10.6 10.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="rpets" id="rpets"></div>
       <div class="rfoot">
-        <button class="dropstar" id="petDrop" style="display:none">✨ 地上有星星</button>
+        <button class="dropstar" id="petDrop" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#ffc93c" stroke="#e0a52e" stroke-width="1.4" stroke-linejoin="round"/><path d="m18.6 15.6.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffc93c"/></svg> 地上有星星</button>
         <span class="rmsg" id="rmsg">过关赚星星，喂饱三只小家伙</span>
       </div>
     </section>
@@ -174,6 +177,9 @@
       <div class="pdialog" id="pdialog"></div>
     </div>
   <script>
+  // UI 计数符号 SVG（去 emoji 化：金星/零钱包，与学科页 ICONS 同族纸艺语言；置顶防 TDZ——学科卡渲染先于牧场区执行）
+  const UI_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-0.15em"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 16.9l-5.7 3.1 1.2-6.3L2.8 9.3l6.4-.8z" fill="#ffc93c" stroke="#e0a52e" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const UI_WALLET = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-0.15em"><path d="M9.5 6.5h5l2-2.5h-9z" fill="#c9962e"/><path d="M12 21c-4.4 0-7.5-2.8-7.5-6.6C4.5 10.6 7.6 8 12 8s7.5 2.6 7.5 6.4c0 3.8-3.1 6.6-7.5 6.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7"/><circle cx="12" cy="14.5" r="1.2" fill="#c9962e"/></svg>`;
   // 各学科星数动态显示：读学科版存档（同源 file:// 共享 localStorage；data-total=关数×3，改关数记得同步）
   // hero 总星条：grand 由各卡 data-total 求和（上限只维护一处），sum=各学科实收星之和
   let grand = 0, sum = 0;
@@ -188,11 +194,11 @@
     sum += n;
     const el = a.querySelector(".cstars");
     if (!el) return;
-    el.textContent = n > 0 ? `⭐ ${n} / ${total}` : `⭐ 0 / ${total} · 快来开门`;
+    el.innerHTML = n > 0 ? `${UI_STAR} ${n} / ${total}` : `${UI_STAR} 0 / ${total} · 快来开门`;
     if (n === 0) el.classList.add("zero");
   });
   const tb = document.getElementById("totalBar");
-  tb.textContent = sum > 0 ? `⭐ ${sum} / ${grand} 颗星星` : `⭐ 0 / ${grand} · 快来开门`;
+  tb.innerHTML = sum > 0 ? `${UI_STAR} ${sum} / ${grand} 颗星星` : `${UI_STAR} 0 / ${grand} · 快来开门`;
   if (sum === 0) tb.classList.add("zero");
 
   // ===== 星星牧场（pet_v1：零钱包派生账本 + 纯派生饱和度；学科页零改动）=====
@@ -206,7 +212,7 @@
     yw: { emoji: "🦌", name: "小鹿", color: "var(--orange)", note: "吃语文星长大" },
     yy: { emoji: "🦉", name: "猫头鹰", color: "var(--green)", note: "吃英语星长大" }
   };
-  const PET_MOOD_TXT = { happy: "今天精神满满", miss: "有点想你…", hungry: "肚子咕咕叫", sleeping: "💤 睡着了", recovering: "慢慢恢复中" };
+  const PET_MOOD_TXT = { happy: "今天精神满满", miss: "有点想你…", hungry: "肚子咕咕叫", sleeping: "睡着了", recovering: "慢慢恢复中" };
   function petToday() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -313,7 +319,7 @@
     const s = petLoad();
     const today = petToday();
     if (s.dailyStar.date !== today) { s.dailyStar = { date: today, picked: false }; petSave(s); }
-    document.getElementById("petWallet").textContent = "👛 " + Math.max(0, petWallet(s)) + " 颗";
+    document.getElementById("petWallet").innerHTML = UI_WALLET + " " + Math.max(0, petWallet(s)) + " 颗";
     let allHappy = true;
     const states = {};
     for (const k of Object.keys(PET_META)) {
@@ -339,7 +345,7 @@
       const r = document.getElementById("ranch");
       r.classList.add("cheer");
       petCheerSong();
-      document.getElementById("rmsg").textContent = "🎶 三只小家伙一起唱起歌来！";
+      document.getElementById("rmsg").textContent = "三只小家伙一起唱起歌来！";
       setTimeout(() => r.classList.remove("cheer"), 2600);
     }
   }
@@ -349,7 +355,7 @@
     if (s.dailyStar.picked) return;
     s.dailyStar.picked = true; s.pickedCount++;
     petSave(s); petRender(); petPing(988);
-    petMsg("✨ 捡到 1 颗星星，飞进了零钱包");
+    petMsg("捡到 1 颗星星，飞进了零钱包");
   }
 
   function petFeed(k) {
@@ -422,7 +428,7 @@
     const dlg = document.getElementById("pdialog");
     dlg.className = "pdialog"; // 无宠物语境，清掉心情动画
     const active = s.vacationUntil && petBetween(today, s.vacationUntil) >= 0;
-    let inner = `<div class="pdemoji">🌙</div><div class="pdname">假期保护</div>`;
+    let inner = `<div class="pdemoji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.8A8.2 8.2 0 0 1 9.2 4.2a8.2 8.2 0 1 0 10.6 10.6z" fill="#f2cf7e" stroke="#c9962e" stroke-width="1.7" stroke-linejoin="round"/><path d="m17.2 5.4.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#ffc93c"/></svg></div><div class="pdname">假期保护</div>`;
     if (active) {
       inner += `<div class="pdstate">到 ${s.vacationUntil}，期间小家伙们不会饿</div>`
         + `<button class="pdbtn alt" id="pdVacOff">取消假期</button>`;
@@ -439,7 +445,7 @@
       const d = new Date(); d.setDate(d.getDate() + (+b.dataset.d));
       s.vacationUntil = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       petSave(s); closeDialog(); petRender();
-      petMsg("🌙 假期保护已开启，到 " + s.vacationUntil);
+      petMsg("假期保护已开启，到 " + s.vacationUntil);
     });
     const off = document.getElementById("pdVacOff");
     if (off) off.onclick = () => { s.vacationUntil = null; petSave(s); closeDialog(); petRender(); };
