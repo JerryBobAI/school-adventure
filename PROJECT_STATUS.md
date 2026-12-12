@@ -104,6 +104,14 @@
 - **pill 补齐**：homebtn/parentbtn/backbtn（导航三钮）、speakbtn、resetbtn、choice `.abc` 字母块全圆化
 - **验证**：map_probe 四学科 + wave2_probe（msay 存在/位置/溢出/bossFloat 动画名/导航 9999px）+ mentor_probe 答题链，全绿零 pageerrors
 
+### 第三波：顶部钮浮起 + hero + 答题页微交互 + 门厅对话框（同日；用户贴图点名「左右 2 个按钮没优化」）
+
+- **病根定性**：homebtn/parentbtn/backbtn/speakbtn 米色底（#f4ead7）贴米色背景（#fdf7ea）几乎零对比，投影单层浅色——「素坯感」来源；fix=白卡底（#fffdf7）+ 硬边 0 3px 0 + 柔光双层投影 + 桌面 hover 提起
+- **hero 语言**：eyebrow「每天闯一关 · 星星装满袋」+ h1 26→30px + 「大冒险」金橙 #c98a2e 染色——kidscraft 强调词染色同构；**build 脚本连带**：h1 改 span 结构后 yw/yy/kx_build 的 h1 replace 同步更新（第一版改动方向弄反+内层双引号打断外层字符串，python 重写三行修复，ast.parse 验证语法）
+- **答题页微交互**：quizhead 进度/计星 pill 化；choice（排除 ok/bad 判定态）与 numkey 桌面 hover 微浮；correct-fx 金光脉冲（`::before` radial 金盘 `fxPop` .65s 扩散渐隐一次）
+- **门厅 index.html**：pdbtn pill+硬边+hover 三件套；disabled「吃饱啦」灰底 #eae0cd 柔和字 #9a8c74 去投影（原 #d8cdb8+白字又灰又怪）；vacbtn 裸 emoji → 白底圆钮
+- **验证**：wave2_probe/mentor_probe 全绿；四学科 h1+eyebrow grep 断言各就各位；截图目检 hero/顶部钮/宠物对话框/金光脉冲
+
 ## 数学大冒险现状
 
 - **81 关 / 六册**：g1×11、g2×16、g3×15、g4×15、g5×13、g6×11；每册 3–5 条主线 + 1 条 boss「综合大阅兵」（10 题全年级混排）
