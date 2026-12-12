@@ -159,6 +159,15 @@
         </span>
         <span class="cgo">›</span>
       </a>
+      <a class="card" href="道法大冒险.html" style="--c:var(--pink)" data-ls="df_v1" data-total="276">
+        <span class="cicon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="6.5" r="2.6" fill="var(--c)" stroke="#a5825a" stroke-width="1.8"/><path d="M24 9v29" stroke="#a5825a" stroke-width="2.4" stroke-linecap="round"/><path d="M8 13.5h32" stroke="#a5825a" stroke-width="2.2" stroke-linecap="round"/><path d="M8 13.5l-4.2 8.5h8.4L8 13.5z" fill="var(--c)" stroke="#a5825a" stroke-width="1.8" stroke-linejoin="round"/><path d="M40 13.5l-4.2 8.5h8.4L40 13.5z" fill="var(--c)" stroke="#a5825a" stroke-width="1.8" stroke-linejoin="round"/><rect x="14" y="38" width="20" height="4.5" rx="2.2" fill="var(--c)" stroke="#a5825a" stroke-width="1.8"/></svg></span>
+        <span class="cbody">
+          <span class="cname">道法大冒险</span>
+          <span class="cdesc">一到六年级+两册读本 · 从好习惯到小公民</span>
+          <span class="cstars"></span>
+        </span>
+        <span class="cgo">›</span>
+      </a>
     </div>
     <section class="ranch" id="ranch">
       <div class="rhead">
@@ -210,7 +219,9 @@
   const PET_META = {
     sx: { emoji: "🦊", name: "小狐狸", color: "var(--blue)", note: "吃数学星长大" },
     yw: { emoji: "🦌", name: "小鹿", color: "var(--orange)", note: "吃语文星长大" },
-    yy: { emoji: "🦉", name: "猫头鹰", color: "var(--green)", note: "吃英语星长大" }
+    yy: { emoji: "🦉", name: "猫头鹰", color: "var(--green)", note: "吃英语星长大" },
+    kx: { emoji: "🐸", name: "小青蛙", color: "var(--gold)", note: "吃科学星长大" },
+    df: { emoji: "🐼", name: "小熊猫", color: "var(--pink)", note: "吃道法星长大" }
   };
   const PET_MOOD_TXT = { happy: "今天精神满满", miss: "有点想你…", hungry: "肚子咕咕叫", sleeping: "睡着了", recovering: "慢慢恢复中" };
   function petToday() {
@@ -272,11 +283,13 @@
       const tones = {
         sx: [[950, 620, 0, 0.1], [760, 500, 0.14, 0.1]],
         yw: [[520, 660, 0, 0.16], [660, 880, 0.18, 0.24]],
-        yy: [[380, 300, 0, 0.3], [330, 255, 0.36, 0.34]]
+        yy: [[380, 300, 0, 0.3], [330, 255, 0.36, 0.34]],
+        kx: [[300, 180, 0, 0.12], [340, 200, 0.18, 0.12]],
+        df: [[440, 400, 0, 0.18], [392, 352, 0.26, 0.22]]
       }[k];
       for (const [f1, f2, at, dur] of tones) {
         const o = pingCtx.createOscillator(), g = pingCtx.createGain();
-        o.type = k === "yw" ? "triangle" : "sine";
+        o.type = k === "yw" ? "triangle" : k === "kx" ? "square" : "sine";
         o.frequency.setValueAtTime(f1, t0 + at);
         o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur);
         g.gain.setValueAtTime(0.0001, t0 + at);
@@ -345,7 +358,7 @@
       const r = document.getElementById("ranch");
       r.classList.add("cheer");
       petCheerSong();
-      document.getElementById("rmsg").textContent = "三只小家伙一起唱起歌来！";
+      document.getElementById("rmsg").textContent = Object.keys(PET_META).length + " 只小家伙一起唱起歌来！";
       setTimeout(() => r.classList.remove("cheer"), 2600);
     }
   }
