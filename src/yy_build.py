@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """组装 英语大冒险.html：数学版骨架(head+引擎) + 英语数据层 + 双语语音层"""
+import re
 import os
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +16,7 @@ lines = html.split("\n")
 # --- 1. head（首条 <script> 行之前，标记切位——上游加行不错位）：改文案 ---
 head = "\n".join(lines[:next(i for i, l in enumerate(lines) if l.strip() == "<script>")])
 head = head.replace("<title>数学大冒险 · 小学</title>", "<title>英语大冒险 · 1-6 年级</title>")
-head = head.replace('<h1>🏔️ 数学<span class="hh">大冒险</span></h1>', '<h1>🌍 英语<span class="hh">大冒险</span></h1>')
+head = head.replace('<h1>数学<span class="hh">大冒险</span></h1>', '<h1>英语<span class="hh">大冒险</span></h1>')
 head = head.replace(
     "题目每次不同：</b>计算题由随机生成器现场出题（每次玩数字都不一样），概念题选项顺序打乱——孩子背不住答案，只能真会。",
     "题目每次不同：</b>单词、句型、情景对话由随机生成器现场抽题（每次玩样例都不一样），知识点题选项顺序打乱——孩子背不住答案，只能真会。")
