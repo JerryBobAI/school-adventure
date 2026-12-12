@@ -11,6 +11,7 @@
 """
 import os
 import re
+import sys
 
 
 def replace1(s, old, new, ctx):
@@ -23,6 +24,8 @@ _ROOT = os.path.dirname(_HERE)
 SRC = os.path.join(_ROOT, "小学数学大冒险.html")
 DATA = os.path.join(_HERE, "df_data.js")
 OUT = os.path.join(_ROOT, "道法大冒险.html")
+if len(sys.argv) > 1:  # df_assert 新鲜度检查入口：组装到指定临时路径比对，不动已提交成品
+    OUT = sys.argv[1]
 PIECES = ["df1b", "df2a", "df2b", "df3a", "df3b", "df4a", "df4b", "df5a", "df5b", "df6a", "df6b", "dfd", "dfg"]
 S2_ANCHOR = "/* ===== §2 组件层"
 
