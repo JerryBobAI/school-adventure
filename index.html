@@ -483,6 +483,12 @@
     petRender();
   }
   </script>
+  <script>
+  // SW 注册（SWR 秒开+离线，scope 覆盖本目录全部五科；load 事件后注册不抢首屏带宽）
+  if ('serviceWorker' in navigator) addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+  </script>
   </div>
 </body>
 </html>

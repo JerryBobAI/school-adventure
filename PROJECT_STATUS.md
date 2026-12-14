@@ -186,6 +186,14 @@ bash /tmp/aitutor_shots.sh
 - **门厅**：第五学科卡（--pink 天平徽章、data-total=276）+ PET_META 加 🐸小青蛙（gold，科学）/🐼小熊猫（pink，道法）+ 叫声 tones 两段（square 波蛙鸣/中频双音熊猫哼）+「三只小家伙」文案动态化
 - **踩坑实录**：① dfg 片段组件 key 写成 `dfgXxx`（spec 要求 `dgXxx`）——sed 机械替换修正，fig data-key 同步；② df_assert 生成器归属检查按聚合前册键（df1b）查聚合后 BOOKS（只有 df1）——改 `m[1].slice(1,2)` 取年级字符
 
+## 加载提速：SWR Service Worker（2026-12-14）
+
+用户反馈站点加载慢，诊断出病根：one-mac worker 对 HTML 发 `no-store`（2026-12-08 防 304 死结的产物），但 `__wv` 302 换键机制上线后死结根源已消灭，`no-store` 退化为「每次访问全量重拉」——五科 280-770KB 每次全下载。两层修复：
+
+- **全局根治（one-mac worker.js）**：HTML 缓存头 `no-store` → `public, max-age=86400, stale-while-revalidate=86400`——同版本内浏览器 0 网络秒开；部署换代 302 换 `__wv` 键立效；忘递增 ASSET_VER 最多延迟 24h 封顶。302 响应本身保持 no-store（防「无戳 URL→302 旧版」被缓存住换代失效）。全站 HTML 作品同受益（otherworld-ride 3.8MB 最大受害者；壳页类 4-6KB 本来无感）
+- **作品级增强（本仓库 `sw.js`）**：SWR Service Worker——缓存命中立即回（0 网络秒开）+ 后台滚动更新；缓存键统一去掉 `__wv/v=` 参数（无戳/有戳/换代共享一键，内容自愈，SW 恒定无需版本戳）；install 预热门厅（`./` 与 `./index.html` 双键——目录 URL 解析为 `/` 与导航键 `/index.html` 不一致是实测踩坑）；activate 惰性预热五科（挂 waitUntil 不阻塞）。注册只放门厅（骨架 head 插 script 会重置组装切头锚点「first `<script>` 之前」——五科不注册，从门厅进过一次即 scope 全接管；直开五科由 worker 长缓存兜底）
+- **验证**：`src/sw_shots.mjs` 8 断言（注册/预热 7 键/键归一/二次导航 transferSize=0B/离线开科学/离线开门厅）+ 既有 63 断言全绿（lm_assert 26/mock 13/四科 16/数学 6 场景）
+
 ## 教学页滚动穿透修复（2026-12-13 同日）
 
 用户真机反馈「教学页面滚动后头部与内容叠一起」（iOS Safari）：`html,body` 只设 height:100% 无 overflow:hidden——iOS 触摸滚动穿透到 `overflow:hidden` 的 `#level`（hidden 容器仍可被拖动的 iOS 特性），把固定头部拖错位叠到内容上；`.stage` 作为 flex 子项缺 `min-height:0`，滚动域失守。**骨架源头修三处**（小学数学大冒险.html，五学科组装继承）：body 加 `overflow:hidden + overscroll-behavior:none`、`#level`/`.stage` 加 `min-height:0`（stage 另加 `overscroll-behavior:contain` 断滚动链）——五产物全部重组装，df/kx 双断言回归全绿。桌面 headless 无法完全模拟 iOS 触摸链，待真机复验。
