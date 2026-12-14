@@ -86,7 +86,14 @@ engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🐼", name: "小�
 # 旧版存档：道法首版无历史存档要迁（无 kx 式 MK 表）——补册并整体归一化防 totalStars 踩空
 # （Arc file:// 首开白屏同族：adversarial 实证缺 stars/字符串条目/books 非对象三种畸形档均 TypeError 白屏，
 #  只挡缺键不够——条目形状与字段类型一并归一；有进度册只补缺字段不重置）
-old_v2ret = '  if (v2 && v2.books) return v2;'
+# 学习者模型 v1（2026-12-14）：引擎 load 的归一化块随骨架下发，组装层在归一后追加 LM.norm
+# （锚点 = 数学引擎现 v2 块全文；typeof 守卫防畸形条目在 load 期炸——非对象条目由 startReview alive 过滤顺手清）
+old_v2ret = '''  if (v2 && v2.books) {
+    const d = LM.today(); // 旧条目归一化（v2ret 模式：老档一键补 due 字段，进度不丢）
+    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [], skipped: {} }; // 缺册补全防 totalStars 踩空（旧版单册档遇多册版实锤）
+    for (const b of Object.keys(v2.books)) (v2.books[b].weak || []).forEach(w => LM.norm(w, d));
+    return v2;
+  }'''
 assert engine.count(old_v2ret) == 1
 engine = engine.replace(old_v2ret, '''  if (v2 && v2.books) {
     if (typeof v2.books !== "object" || Array.isArray(v2.books)) v2.books = {};
@@ -97,6 +104,8 @@ engine = engine.replace(old_v2ret, '''  if (v2 && v2.books) {
       if (!Array.isArray(st.weak)) st.weak = [];
       if (!st.skipped || typeof st.skipped !== "object" || Array.isArray(st.skipped)) st.skipped = {};
     }
+    const d = LM.today(); // 旧条目归一化（学习者模型 v1：老档一键补 due 字段，进度不丢）
+    for (const b of Object.keys(v2.books)) (v2.books[b].weak || []).forEach(w => { if (w && typeof w === "object") LM.norm(w, d); });
     return v2;
   }''')
 assert 'const s = { lastBook: "g2", books: {} };' in engine
@@ -107,7 +116,7 @@ engine = engine.replace('state.lastBook : "g2";', 'state.lastBook : "df1";')
 assert engine.count('curBook === "g1"') == 2
 engine = engine.replace('curBook === "g1"', '(curBook === "df1")')
 # 学科版 BOOKS 无 g2：数学旧进度迁移行会把 undefined.stars 写崩（2026-12-12 Arc file:// 首开白屏实锤）
-mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
+mig = "if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = (old.weak || []).map(w => LM.norm(JSON.parse(JSON.stringify(w)), LM.today())); }"
 assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
 # （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
@@ -116,9 +125,18 @@ engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没
 boss_block = '''
 /* ---------- 综合大阅兵（boss 关）：本册全关卡混排 10 题 ---------- */
 // 本册全部普通主线的最后一关都拿到星才开（见 unlocked）
-function pickFromBook(bk) {
+// 抽题袋：到期错题所在关权重最高、普通薄弱关次之（学习者模型——综合验收也跟着薄弱点走）
+function bossBag(bk, weak, d) {
   const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
-  const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
+  const hit = {};
+  (weak || []).forEach(w => { if (w && typeof w.due === "number") hit[w.k] = (hit[w.k] || 0) + (w.due <= d ? 3 : 1); });
+  const bag = [];
+  keys.forEach(k => { const n = hit[k] | 0; const wt = n ? 1 + Math.min(n, 6) : 1; for (let i = 0; i < wt; i++) bag.push(k); });
+  return bag;
+}
+function pickFromBook(bk) {
+  const bag = bossBag(bk, (state.books[bk] || {}).weak, LM.today());
+  const L = LEVELS[bag[Math.floor(Math.random() * bag.length)]];
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }

@@ -33,11 +33,8 @@ engine = engine.replace('const LS_KEY = "aitutor_v2";', 'const LS_KEY = "yy_v1";
 mentor_old = 'const MENTOR = { icon: "🦊", name: "小狐狸" };'
 assert engine.count(mentor_old) == 1, "MENTOR 定义行应恰好 1 处"
 engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🦉", name: "猫头鹰" };')
-# 旧版 yy_v1 存档（只有 books.yy1）遇上 6 册版：totalStars 访问 state.books["yy2"].stars 崩——返回前补全新册
-old_v2ret = '  if (v2 && v2.books) return v2;'
-assert engine.count(old_v2ret) == 1
-engine = engine.replace(old_v2ret,
-    '  if (v2 && v2.books) { for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [] }; return v2; }')
+# 旧版 yy_v1 存档（只有 books.yy1）遇上 6 册版：缺册补全 + 旧错题条目归一化已提升进引擎 load()（2026-12-14 学习者模型 v1 随引擎下发），组装层只校验锚点在位
+assert 'for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [], skipped: {} };' in engine
 assert 'const s = { lastBook: "g2", books: {} };' in engine
 engine = engine.replace('const s = { lastBook: "g2", books: {} };', 'const s = { lastBook: "yy1", books: {} };')
 assert 'state.lastBook : "g2";' in engine
@@ -45,7 +42,7 @@ engine = engine.replace('state.lastBook : "g2";', 'state.lastBook : "yy1";')
 assert engine.count('curBook === "g1"') == 2
 engine = engine.replace('curBook === "g1"', 'curBook === "yy1"')
 # 学科版 BOOKS 无 g2：数学旧进度迁移行会把 undefined.stars 写崩（2026-12-12 Arc file:// 首开白屏实锤）
-mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
+mig = "if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = (old.weak || []).map(w => LM.norm(JSON.parse(JSON.stringify(w)), LM.today())); }"
 assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
 # （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
@@ -71,9 +68,18 @@ engine = engine.replace('    .replace(/x/g, "几")\n', '')
 boss_block = '''
 /* ---------- 综合大阅兵（boss 关）：每册全关卡混排 10 题 ---------- */
 // 本册全部普通主线的最后一关都拿到星才开（见 unlocked）
-function pickFromBook(bk) {
+// 抽题袋：到期错题所在关权重最高、普通薄弱关次之（学习者模型——综合验收也跟着薄弱点走）
+function bossBag(bk, weak, d) {
   const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
-  const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
+  const hit = {};
+  (weak || []).forEach(w => { if (w && typeof w.due === "number") hit[w.k] = (hit[w.k] || 0) + (w.due <= d ? 3 : 1); });
+  const bag = [];
+  keys.forEach(k => { const n = hit[k] | 0; const wt = n ? 1 + Math.min(n, 6) : 1; for (let i = 0; i < wt; i++) bag.push(k); });
+  return bag;
+}
+function pickFromBook(bk) {
+  const bag = bossBag(bk, (state.books[bk] || {}).weak, LM.today());
+  const L = LEVELS[bag[Math.floor(Math.random() * bag.length)]];
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }
