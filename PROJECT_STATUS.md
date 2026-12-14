@@ -1,6 +1,21 @@
 # PROJECT_STATUS — 学习大冒险（数学 + 语文 + 英语 + 科学）
 
-更新：2026-12-12
+更新：2026-12-14
+
+## 学习者模型 v1（2026-12-14 新增；数学册引擎层，六册共用自动全覆盖）
+
+- **错题条目升级**：`{k,q,w?}` → `{k,q,w,step,due}`（`小学数学大冒险.html` 状态区 LM 核心，纯函数）。w=跨天胜利数、due=UTC 天序（跨页跨时区一致）；毕业规则沿用「连赢 2 次」但升级为**隔天再赢**（新错题明天回来→赢一场隔 3 天→再赢毕业划掉，≈4 天间隔真掌握，防 30 秒连赢两次的假掌握）；输一场归零明天再来；同题重错归零重练不重复占位（weakAdd 去重），上限 12 挤最老不变
+- **复习会话化**：`startReview` 一次带完当天到期题（≤8 道，最早到期优先；静态题按题面重现、生成题同关变式）；地图按钮三态——到期橙「🎯 今天该复习 N 道」/未到期灰「🌙 错题睡觉中（N 道）」（点击出温柔说明浮窗，永不指责）/无错题隐藏；结算页复习按钮只列到期题
+- **复习输题精确化**：只 fail 当前题自己的条目（`quiz[i].__wk` 回指），不再按 cur.key 连坐——多题会话里 cur.key 是首题关卡，按关清会误伤别关进度（实锤 bug A：rem1 输题把刚赢一场的 mul1 进度清了）；finishReview 逐题按 qres 结算（首试对=赢，提示后再对不算）
+- **薄弱知识点聚合**（家长面板）：错题按主题路线（trail）归并 top3，每条附该路线错得最多关的 lesson.care 陪练提示；头部加到期统计（今天该复习 N 道 + M 道间隔休息）
+- **大阅兵加权**（bossBag）：到期错题所在关权重 4、普通薄弱关权重 2、其余 1，boss 混抽跟着薄弱点走
+- **旧档迁移**：load() 对 v2 档全部条目 LM.norm 归一（老 w 是当场连赢计数语义不同，归零重练，进度条目本身保留）；v1 迁移路径同步归一；mergeBooks 错题改按 k+q 并集、进度取高（原 includes 引用判重在新形状下失效）
+- **测试**：`src/lm_assert.js`（两段 script 拼接 eval，stub DOM/canvas/customElements；26 断言：settle 隔天毕业/输场归零/weakAdd 去重上限/mergeBooks 进度取高/load 归一/bossBag 精确权重/书本结构互引）+ `src/lm_shots.mjs`（Playwright 7 场景：到期按钮/睡觉按钮/复习会话进度头/毕业结算/讲解浮窗/家长面板/睡觉浮窗）；导出钩子挂 `module.exports`（浏览器无 module 自动跳过）
+- **事故记录**：① 复习按 cur.key 清进度误伤别关（bug A）+ 即时 fail 后 finishReview 的 settle 把赢题误判 early（bug B 下游）——探针逐步 dump qres/weak 抓到，改 __wk 单条回指后全绿；② 断言 stub 需补 Image/canvas 2d/head/MutationObserver（注入组件脚本初始化触发）
+- **批次 2 下发（同日；英语大冒险 + 小学语文大冒险）**：引擎整段（含 LM 核心/复习会话/家长面板/加权抽题/旧档归一）随 `yy_build.py`/`yw_build.py` 组装自动流过去，组装层只动了三处——① 旧 yy_v1/yw_v1 存档缺册补全从组装层补丁**上移进引擎 load()**（数学侧同时受益，构建脚本降级为锚点断言）；② 数学旧进度迁移行 mig 锚点更新为 LM.norm 归一版；③ boss_block 里重建的 pickFromBook 升级为 bossBag 加权版（bossBag 在数学数据段不在引擎切位，不补就静默退化成无权重均匀抽）。学科差异天然安全：自动朗读分支带 `!cur.isReview` 守卫（复习不自动读题），英语 speakQ 补丁只对 Q.en 听音题读英文防选项泄漏。验证：`src/lm_shots_multi.mjs`（Playwright 探针：due 按钮/复习进度头/毕业结算错题余量/家长面板，夹具注入学科 LS key）+ 数学 lm_assert 26/26 + lm_shots 6 场景 + yy/yw_assert ALL_PASS 全绿
+- **批次 3 下发（同日；科学大冒险 + 道法大冒险）**：原判「fig 组件题重放需单独适配」实测**不成立**——fig 点位（flip/pick/sort/grow）全在讲解卡 `lesson.fig`，quiz 全是标准 choice/gen 题，复习重放只碰 quiz 题，五科完全同构。`kx_build.py`/`df_build.py` 各 3 处：① v2ret 锚点升级为**数学引擎现多行块全文**（LM.today 归一块），替换块保留各科既有迁移语义（kx 的 12 册 MK 表键改写 / df 的畸形档归一）并追加 LM.norm 循环——带 `typeof w === "object"` 守卫防畸形条目在 load 期炸（非对象条目由 startReview alive 过滤顺手清）；② mig 锚点同批 2；③ boss_block 升级 bossBag 加权版。探针扩到**四科 16 断言**全绿（科学/道法 weak 键用成品运行时聚合后键 kx1.fun1/df1.school1——聚合层运行时改写 LEVELS 键，源码字面量还是片段键，抓键要开页面拿不能 grep 源码）
+- **试玩模式（2026-12-14 新增；引擎层五科自动下发）**：家长面板新增「🧪 试玩模式」入口——独立 `*_mock` 隔离档（`lsKey()` 包装，`aitutor_v2_mock`/`yy_v1_mock`/…），开关存 **sessionStorage**（关页面自动退回真实档，不留 flag）；开启后顶部紫条常驻提醒；试玩面板五动作：快进 1/3 天（错题 due 全量回拨）、塞 3 道错题（当前册随机普通关真实题面，复习重放所见即所得）、清空试玩档、退回真实进度；试玩档跳过 v1 历史迁移（从零开始）。验证 `src/mock_shots.mjs` 13 断言（含**真实档全程零写入**核心断言）+ 数学普通模式 lm_shots 回归全绿。坑两枚：① mock 分支 `return s` 插在 `const s` 声明前 → TDZ 页面白屏（探针 pageerror 抓到）；② 新代码 `save(); renderTabs(); renderTrailsBox();` 独立成行会炸 df_build 的 tail 计数断言（==3）——尾语句必须压进 mockSheet 调用行
+- **后续批次**：星星牧场喂食提示接到期数（未做）
 
 ## 科学大冒险（2026-12-12 新增；二上试水同日铺满 1-6 年级）
 

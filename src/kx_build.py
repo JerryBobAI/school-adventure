@@ -104,7 +104,14 @@ assert engine.count(mentor_old) == 1, "MENTOR 定义行应恰好 1 处"
 engine = engine.replace(mentor_old, 'const MENTOR = { icon: "🐸", name: "小青蛙" };')
 # 旧版存档迁移 + 补全：① 12 册旧档（kx1a/kx1b/…关卡键）迁到聚合年级 kx1~kx6（试水版 kx2 星保留）
 # ② 缺册补全防 totalStars 踩空（Arc file:// 首开白屏同族）
-old_v2ret = '  if (v2 && v2.books) return v2;'
+# ③ 学习者模型 v1（2026-12-14）：引擎 load 的归一化块随骨架下发，组装层在迁移后追加 LM.norm 归一
+#    （锚点 = 数学引擎现 v2 块全文；typeof 守卫防畸形条目在 load 期炸——非对象条目由 startReview alive 过滤顺手清）
+old_v2ret = '''  if (v2 && v2.books) {
+    const d = LM.today(); // 旧条目归一化（v2ret 模式：老档一键补 due 字段，进度不丢）
+    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [], skipped: {} }; // 缺册补全防 totalStars 踩空（旧版单册档遇多册版实锤）
+    for (const b of Object.keys(v2.books)) (v2.books[b].weak || []).forEach(w => LM.norm(w, d));
+    return v2;
+  }'''
 assert engine.count(old_v2ret) == 1
 engine = engine.replace(old_v2ret, '''  if (v2 && v2.books) {
     const MK = { kx1a: "kx1", kx1b: "kx1", kx2b: "kx2", kx3a: "kx3", kx3b: "kx3", kx4a: "kx4", kx4b: "kx4", kx5a: "kx5", kx5b: "kx5", kx6a: "kx6", kx6b: "kx6" };
@@ -112,12 +119,14 @@ engine = engine.replace(old_v2ret, '''  if (v2 && v2.books) {
     const fixK = k => { const m = String(k).match(/^kx(\\d)[ab]\\.(.+)$/); return m ? "kx" + m[1] + "." + m[2] : k; };
     for (const [ok, nk] of Object.entries(MK)) {
       const ob = v2.books[ok]; if (!ob) continue;
-      const nb = v2.books[nk] || (v2.books[nk] = { stars: {}, weak: [] });
+      const nb = v2.books[nk] || (v2.books[nk] = { stars: {}, weak: [], skipped: {} });
       for (const [sk, sv] of Object.entries(ob.stars || {})) nb.stars[fixK(sk)] = sv;
       nb.weak = [...(nb.weak || []), ...(ob.weak || []).map(fixK)];
       delete v2.books[ok];
     }
-    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [] };
+    const d = LM.today(); // 旧条目归一化（学习者模型 v1：老档一键补 due 字段，进度不丢）
+    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [], skipped: {} };
+    for (const b of Object.keys(v2.books)) (v2.books[b].weak || []).forEach(w => { if (w && typeof w === "object") LM.norm(w, d); });
     return v2;
   }''')
 assert 'const s = { lastBook: "g2", books: {} };' in engine
@@ -128,7 +137,7 @@ engine = engine.replace('state.lastBook : "g2";', 'state.lastBook : "kx1";')
 assert engine.count('curBook === "g1"') == 2
 engine = engine.replace('curBook === "g1"', '(curBook === "kx1")')
 # 学科版 BOOKS 无 g2：数学旧进度迁移行会把 undefined.stars 写崩（2026-12-12 Arc file:// 首开白屏实锤）
-mig = 'if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = old.weak || []; }'
+mig = "if (old && old.stars) { s.books.g2.stars = old.stars; s.books.g2.weak = (old.weak || []).map(w => LM.norm(JSON.parse(JSON.stringify(w)), LM.today())); }"
 assert engine.count(mig) == 1
 engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没有 g2）')
 # （徽章字母引擎已按 opts.length 自适应 ABCD，无需组装层替换）
@@ -137,9 +146,18 @@ engine = engine.replace(mig, '// 学科版不迁移数学进度（s.books 里没
 boss_block = '''
 /* ---------- 综合大阅兵（boss 关）：本册全关卡混排 10 题 ---------- */
 // 本册全部普通主线的最后一关都拿到星才开（见 unlocked）
-function pickFromBook(bk) {
+// 抽题袋：到期错题所在关权重最高、普通薄弱关次之（学习者模型——综合验收也跟着薄弱点走）
+function bossBag(bk, weak, d) {
   const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
-  const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
+  const hit = {};
+  (weak || []).forEach(w => { if (w && typeof w.due === "number") hit[w.k] = (hit[w.k] || 0) + (w.due <= d ? 3 : 1); });
+  const bag = [];
+  keys.forEach(k => { const n = hit[k] | 0; const wt = n ? 1 + Math.min(n, 6) : 1; for (let i = 0; i < wt; i++) bag.push(k); });
+  return bag;
+}
+function pickFromBook(bk) {
+  const bag = bossBag(bk, (state.books[bk] || {}).weak, LM.today());
+  const L = LEVELS[bag[Math.floor(Math.random() * bag.length)]];
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }

@@ -284,6 +284,7 @@
         <p><b>陪学要点：</b>孩子答错时别急着教，先问「提示卡上的话你同意吗？」；「为什么叶子倒了/食物来自哪」类说理题是掌握分水岭，答对才算真懂。</p>
         <p id="parentStatus"></p>
         <button class="resetbtn" id="resetBtn">重置当前年级进度</button>
+        <button class="resetbtn" id="mockBtn" style="margin-top:8px">🧪 试玩模式（时间快进 · 造错题，不碰真实进度）</button>
         </div>
       </div>
     </div>
@@ -3231,9 +3232,18 @@ for (const g of ["1", "2", "3", "4", "5", "6"]) {
 
 /* ---------- 综合大阅兵（boss 关）：本册全关卡混排 10 题 ---------- */
 // 本册全部普通主线的最后一关都拿到星才开（见 unlocked）
-function pickFromBook(bk) {
+// 抽题袋：到期错题所在关权重最高、普通薄弱关次之（学习者模型——综合验收也跟着薄弱点走）
+function bossBag(bk, weak, d) {
   const keys = Object.keys(LEVELS).filter(k => k.startsWith(bk + ".") && !LEVELS[k].boss);
-  const L = LEVELS[keys[Math.floor(Math.random() * keys.length)]];
+  const hit = {};
+  (weak || []).forEach(w => { if (w && typeof w.due === "number") hit[w.k] = (hit[w.k] || 0) + (w.due <= d ? 3 : 1); });
+  const bag = [];
+  keys.forEach(k => { const n = hit[k] | 0; const wt = n ? 1 + Math.min(n, 6) : 1; for (let i = 0; i < wt; i++) bag.push(k); });
+  return bag;
+}
+function pickFromBook(bk) {
+  const bag = bossBag(bk, (state.books[bk] || {}).weak, LM.today());
+  const L = LEVELS[bag[Math.floor(Math.random() * bag.length)]];
   const quiz = buildQuiz(L);
   return quiz[Math.floor(Math.random() * quiz.length)];
 }
@@ -3247,21 +3257,57 @@ for (const bk of Object.keys(BOOKS)) Object.assign(LEVELS, { [bk + ".boss"]: {
 
 /* ================= 状态 ================= */
 const LS_KEY = "kx_v1";
+let mockMode = false; // 试玩模式：读写 *_mock 隔离档（家长验证复习流程用，孩子真实进度零接触）
+try { mockMode = sessionStorage.getItem("mock_on") === "1"; } catch (e) {} // 开关存 sessionStorage：关页面自动退回，不留 flag
+const lsKey = () => (mockMode ? LS_KEY + "_mock" : LS_KEY);
+/* ================= 学习者模型（错题调度核心，纯函数供 lm_assert 测试） ================= */
+// 错题条目 {k,q,w,step,due}：w=跨天胜利数 step=间隔档位 due=该回来复习的天序（UTC 天，跨页跨时区一致）
+// 毕业规则沿用「连赢 2 次」但升级为隔天再赢：30 秒连赢两次是假掌握，隔几天再赢才算真会
+const LM = {
+  LADDER: [1, 3], // 档位间隔（天）：新错题明天回来（+1）；赢一场后隔 3 天再来赴约
+  GRAD_WIN: 2,    // 隔天赢满 2 场毕业划掉
+  today() { return Math.floor(Date.now() / 86400000); },
+  mk(k, q, d) { return { k, q, w: 0, step: 0, due: d + 1 }; },
+  norm(w, d) { // 旧档补字段（v0 条目/他页旧形状）：老 w 是当场连赢计数，语义不同，归零重练
+    if (typeof w.due !== "number") { w.w = 0; w.step = 0; w.due = d + 1; }
+    return w;
+  },
+  dueN(bk, d) { let n = 0; bk.weak.forEach(w => { if (w.due <= d) n++; }); return n; },
+  better(a, b) { return ((b.w | 0) > (a.w | 0)) ? b : a; }, // 双标签合并：留进度高的一份
+  sameQ(a, b) { return a.k === b.k && a.q === b.q; },
+  settle(w, d) { // 到期复习赢一场的结算："grad" 毕业 / "win" 赢 / "early" 未到期偷跑不记
+    if (d < w.due) return "early";
+    if (w.w + 1 >= LM.GRAD_WIN) return "grad";
+    w.w += 1; w.step += 1; w.due = d + LM.LADDER[Math.min(w.step, LM.LADDER.length - 1)];
+    return "win";
+  },
+  fail(w, d) { w.w = 0; w.step = 0; w.due = d + 1; }, // 输了归零，明天再来
+};
+function weakAdd(bs, k, q, d) { // 入错题本：同题重错归零重练不重复占位；上限 12 挤最老
+  const ex = bs.weak.find(w => LM.sameQ(w, { k, q }));
+  if (ex) LM.fail(ex, d); else bs.weak.push(LM.mk(k, q, d));
+  if (bs.weak.length > 12) bs.weak.shift();
+}
+let lastPushed = null; // 本页最后一次落盘的序列化串：save 时若 localStorage 已不是它，说明别的标签页写过——先并入再落盘（防双标签页 last-write-wins 互相吞进度）
 let state = load();
 function load() {
-  const v2 = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { return null; } })();
+  const raw = (() => { try { return localStorage.getItem(lsKey()); } catch (e) { return null; } })();
+  lastPushed = raw; // 启动基线：此后他页的写入都能被 save 识别并合并
+  const v2 = (() => { try { return JSON.parse(raw); } catch (e) { return null; } })();
   if (v2 && v2.books) {
     const MK = { kx1a: "kx1", kx1b: "kx1", kx2b: "kx2", kx3a: "kx3", kx3b: "kx3", kx4a: "kx4", kx4b: "kx4", kx5a: "kx5", kx5b: "kx5", kx6a: "kx6", kx6b: "kx6" };
     if (MK[v2.lastBook]) v2.lastBook = MK[v2.lastBook];
     const fixK = k => { const m = String(k).match(/^kx(\d)[ab]\.(.+)$/); return m ? "kx" + m[1] + "." + m[2] : k; };
     for (const [ok, nk] of Object.entries(MK)) {
       const ob = v2.books[ok]; if (!ob) continue;
-      const nb = v2.books[nk] || (v2.books[nk] = { stars: {}, weak: [] });
+      const nb = v2.books[nk] || (v2.books[nk] = { stars: {}, weak: [], skipped: {} });
       for (const [sk, sv] of Object.entries(ob.stars || {})) nb.stars[fixK(sk)] = sv;
       nb.weak = [...(nb.weak || []), ...(ob.weak || []).map(fixK)];
       delete v2.books[ok];
     }
-    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [] };
+    const d = LM.today(); // 旧条目归一化（学习者模型 v1：老档一键补 due 字段，进度不丢）
+    for (const b of Object.keys(BOOKS)) if (!v2.books[b]) v2.books[b] = { stars: {}, weak: [], skipped: {} };
+    for (const b of Object.keys(v2.books)) (v2.books[b].weak || []).forEach(w => { if (w && typeof w === "object") LM.norm(w, d); });
     return v2;
   }
   // v1 迁移：旧二年级进度
@@ -3269,10 +3315,37 @@ function load() {
   try { old = JSON.parse(localStorage.getItem("aitutor_g2_v1")); } catch (e) {}
   const s = { lastBook: "kx1", books: {} };
   for (const b of Object.keys(BOOKS)) s.books[b] = { stars: {}, weak: [], skipped: {} };
+  if (mockMode) return s; // 试玩档跳过迁移：从零开始，不把历史进度带进演示（分支须在 s 构造后，TDZ 实锤）
   // 学科版不迁移数学进度（s.books 里没有 g2）
   return s;
 }
-function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function mergeBooks(dst, src) { // 并入他页进度；合并语义全部单调——星数取大、weak/skipped 并集，两页各自玩的关都保住
+  if (!src || typeof src !== "object" || !src.books || typeof src.books !== "object") return;
+  for (const b of Object.keys(src.books)) {
+    const s = src.books[b];
+    if (!s || typeof s !== "object") continue;
+    const d = dst.books[b] || (dst.books[b] = { stars: {}, weak: [], skipped: {} });
+    for (const lv of Object.keys(s.stars || {})) if ((d.stars[lv] | 0) < (s.stars[lv] | 0)) d.stars[lv] = s.stars[lv] | 0;
+    for (const w of Array.isArray(s.weak) ? s.weak : []) { // 错题按 k+q 并集、进度取高（旧形状经 LM.norm 归一）
+      const ex = d.weak.find(x => LM.sameQ(x, w));
+      if (!ex) d.weak.push(LM.norm({ k: w.k, q: w.q, w: w.w | 0, step: w.step | 0, due: w.due }, LM.today()));
+      else if ((w.w | 0) > (ex.w | 0)) { ex.w = w.w | 0; ex.step = w.step | 0; ex.due = w.due; }
+    }
+    if (s.skipped && typeof s.skipped === "object" && !Array.isArray(s.skipped))
+      for (const k of Object.keys(s.skipped)) if (!d.skipped[k]) d.skipped[k] = s.skipped[k];
+  }
+}
+function save() {
+  try {
+    const stored = localStorage.getItem(lsKey());
+    if (lastPushed !== null && stored !== lastPushed) { // 他页写入痕迹：并入其进度再落盘，谁也不吞谁
+      try { mergeBooks(state, JSON.parse(stored)); } catch (e) {}
+    }
+    const out = JSON.stringify(state);
+    localStorage.setItem(lsKey(), out);
+    lastPushed = out;
+  } catch (e) {} /* 配额满/私密模式禁写：进度不落盘好过签栏/答题交互死锁（adversarial LOW）；双标签页冲突见 mergeBooks */
+}
 function bookState() { if (!state.books[curBook]) state.books[curBook] = { stars: {}, weak: [], skipped: {} }; return state.books[curBook]; }
 // 跳级挑战通行标记：只解锁不给星——boss 解锁与 3 星语义都不受影响
 function skipPass(trail) { const sk = bookState().skipped; return !!(sk && sk[trail]); }
@@ -3308,9 +3381,15 @@ function renderTabs() {
 }
 function renderTrailsBox() {
   document.getElementById("starTotal").textContent = totalStars(curBook);
-  // 孩子侧复习入口：有错题就在地图显眼处给按钮（结算页之外的第二入口）
+  // 孩子侧复习入口：到期错题在地图显眼处给按钮（结算页之外的第二入口）；没到期就温柔告知在睡觉
   const rv = document.getElementById("goReviewMap");
-  if (rv) { const n = bookState().weak.length; rv.style.display = n ? "block" : "none"; if (n) rv.textContent = `复习 1 道错题（${n}）`; }
+  if (rv) {
+    const bs0 = bookState();
+    const dn0 = LM.dueN(bs0, LM.today()), tn0 = bs0.weak.length;
+    if (!tn0) { rv.style.display = "none"; }
+    else if (dn0) { rv.style.display = "block"; rv.style.background = "linear-gradient(135deg,#e8734a,#d97706)"; rv.textContent = `🎯 今天该复习 ${Math.min(dn0, 8)} 道`; }
+    else { rv.style.display = "block"; rv.style.background = "linear-gradient(135deg,#b9ab8e,#a39477)"; rv.textContent = `🌙 错题睡觉中（${tn0} 道）`; }
+  }
   const B = BOOKS[curBook];
   const root = document.getElementById("trails");
   root.innerHTML = "";
@@ -3376,15 +3455,27 @@ function renderTrailsBox() {
   const nx = root.querySelector(".node.next"); // 把 📍 当前关滚到可见处（竖向主路按垂直居中）
   if (nx && nx.scrollIntoView) nx.scrollIntoView({ behavior: "instant", block: "center" });
   const bk = bookState();
-  // 薄弱关聚合：按关计错次数取 top3，附该关易错点（lesson.care）当陪练提示
+  const d0 = LM.today(), dn0 = LM.dueN(bk, d0);
+  // 薄弱知识点：错题按主题路线（trail）聚合取 top3——比逐关罗列更接近「哪个知识点没吃透」，
+  // 每条附该路线里错得最多的那关的易错点（lesson.care）当陪练提示
   const agg = {};
   bk.weak.forEach(w => { agg[w.k] = (agg[w.k] || 0) + 1; });
-  const tops = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const tAgg = {};
+  Object.keys(agg).forEach(k => {
+    const L = LEVELS[k]; if (!L) return;
+    const t = (BOOKS[curBook].trails || []).find(tr => tr.key === L.trail);
+    const name = t ? t.name : "综合混练";
+    const slot = tAgg[name] || (tAgg[name] = { n: 0, top: null, topN: 0 });
+    slot.n += agg[k];
+    if (agg[k] > slot.topN) { slot.topN = agg[k]; slot.top = k; }
+  });
+  const tops = Object.entries(tAgg).sort((a, b) => b[1].n - a[1].n).slice(0, 3);
   const weakHtml = tops.length
-    ? `<p style="margin:8px 0 2px"><b>当前薄弱关（复习连赢 2 次才会从错题本划掉）：</b></p>` +
-      tops.map(([k, n]) => LEVELS[k]
-        ? `<p style="margin:4px 0">• <b>${LEVELS[k].name}</b>（错 ${n} 次）——${LEVELS[k].lesson.care}</p>`
-        : "").join("")
+    ? `<p style="margin:8px 0 2px"><b>薄弱知识点（隔天复习连赢 2 次才从错题本毕业）：</b></p>` +
+      tops.map(([name, v]) => {
+        const L = v.top && LEVELS[v.top];
+        return `<p style="margin:4px 0">• <b>${name}</b>（错题 ${v.n} 道）${L ? `——最薄弱：${L.name}，${L.lesson.care}` : ""}</p>`;
+      }).join("")
     : "";
   // 掌握度热力：按主线分组，底色=星级，右上红点=错题本次数
   const heatHtml = (BOOKS[curBook].trails || []).map(t => {
@@ -3399,7 +3490,7 @@ function renderTrailsBox() {
     return `<div class="hrow"><span class="htrail">${t.name}</span>${chips}</div>`;
   }).join("");
   document.getElementById("parentStatus").innerHTML =
-    `${BOOKS[curBook].name}有 <b>${bk.weak.length}</b> 条错题记录。本册星星：<b>${totalStars(curBook)}</b>。${weakHtml}<p style="margin:10px 0 2px"><b>掌握度热力（颜色=星星，红点=错题次数）：</b></p>${heatHtml}`;
+    `${BOOKS[curBook].name}有 <b>${bk.weak.length}</b> 条错题记录${bk.weak.length ? `（今天该复习 <b>${Math.min(dn0, 8)}</b> 道${bk.weak.length - dn0 > 0 ? `，另有 ${bk.weak.length - dn0} 道在间隔休息` : ""}）` : ""}。本册星星：<b>${totalStars(curBook)}</b>。${weakHtml}<p style="margin:10px 0 2px"><b>掌握度热力（颜色=星星，红点=错题次数）：</b></p>${heatHtml}`;
 }
 function shakeLocked(el) {
   el.querySelector(".bubble").animate(
@@ -3501,7 +3592,7 @@ function showQuiz() {
   const Q = cur.quiz[cur.qi];
   const st = document.getElementById("stage");
   st.innerHTML = `
-    <div class="quizhead"><span class="prog">${cur.isChallenge ? "⚡ 跳级挑战" : cur.isReview ? "🎯 复习时刻" : `第 ${cur.qi + 1} 题 / 共 ${cur.quiz.length} 题`}</span><span class="prog">${ICONS.star} ${cur.correctCount}</span></div>
+    <div class="quizhead"><span class="prog">${cur.isChallenge ? "⚡ 跳级挑战" : cur.isReview ? `🎯 复习 ${cur.qi + 1} / ${cur.quiz.length}` : `第 ${cur.qi + 1} 题 / 共 ${cur.quiz.length} 题`}</span><span class="prog">${ICONS.star} ${cur.correctCount}</span></div>
     <div class="qcard">
       <div class="qrow"><div class="qtext">${Q.q}</div><button class="speakbtn" id="speakBtn" title="读题">${ICONS.speak}</button></div>
       ${Q.fig ? Q.fig : ""}
@@ -3587,6 +3678,7 @@ function onCorrect(Q) {
   if (cur.locking) return; // 反馈定格期间防重复触发
   cur.locking = true;
   cur.correctCount += (cur.mistakesThisQ ? 0 : 1);
+  if (cur.isReview && cur.qres) cur.qres[cur.qi] = !cur.mistakesThisQ; // 复习按题记录：首试答对才算赢（提示后再对不算）
   cur.streak = (cur.streak || 0) + 1;
   playSfx("correct", [() => beep(660, .12, "sine", .06), () => beep(880, .18, "sine", .06)]);
   // 定格反馈：夸奖词弹出 + mentor 从角落跳出来一起欢呼，停一拍再切题——让孩子看见「我做对了」
@@ -3597,7 +3689,9 @@ function onCorrect(Q) {
     fx.innerHTML = `<div class="cf-in"><div class="cf-e">${pick(ICONS.cheer)}</div><div class="cf-t">${streakWord(cur.streak)}</div><span class="cf-m">${MENTOR.icon}</span></div>`;
     card.appendChild(fx);
   }
+  const my = cur; // 会话令牌：定格期内返回地图再开新关时 cur 已整体换新，旧定时器必须失效（否则把新关 qi 从 0 推到 1，静默跳过第 1 题）
   setTimeout(() => {
+    if (cur !== my) return;
     cur.locking = false; cur.mistakesThisQ = false; cur.qi++;
     if (document.getElementById("level").style.display === "none") return; // 中途回了地图就别再切题
     showQuiz();
@@ -3616,16 +3710,25 @@ function onWrong(Q) {
       <button class="bigbtn hint-again" id="retry">我再试一次！</button>`);
     document.getElementById("retry").addEventListener("click", hideSheet);
   } else {
-    const bs = bookState();
-    bs.weak.push({ k: cur.key, q: Q.q });
-    if (bs.weak.length > 12) bs.weak.shift(); // 错题本上限 12：权重用重复表达，挤掉最老的
-    save();
+    const bs = bookState(), d = LM.today();
+    if (cur.isReview && cur.qres) cur.qres[cur.qi] = false;
+    if (cur.isReview) { // 复习里输掉：只重置当前题自己的错题条目（__wk 精确回指，不动别关进度）
+      const w = cur.quiz[cur.qi] && cur.quiz[cur.qi].__wk;
+      if (w) LM.fail(w, d);
+      save();
+    } else {
+      weakAdd(bs, cur.key, Q.q, d); // 同题重错归零重练不重复占位；上限 12 挤最老
+      save();
+    }
     playSfx("wrong", [() => beep(180, .2, "triangle", .05)]);
     const ansTxt = Q.type === "choice" ? Q.opts[Q.ans] : (Q.type === "nums2" ? Q.ans[0] + "……" + Q.ans[1] : String(Q.ans));
+    const tail = cur.isReview
+      ? `没关系，${MENTOR.name}陪你再看一次——它明天还会来找你。`
+      : `${MENTOR.name}陪你再看一次——这题会进错题本，明天回来找你玩哦。`;
     showSheet(`<span class="mface-sm">${MENTOR.icon}</span>讲解一下`, `
       <p>这题的答案是：<b style="font-size:20px">${ansTxt}</b></p>
       <p>${Q.hint}</p>
-      <p style="color:var(--sub)">${MENTOR.name}陪你再看一次——这题之后还会回来找你玩哦（会进错题本）。</p>
+      <p style="color:var(--sub)">${tail}</p>
       <button class="bigbtn" id="nextAfterLearn">知道了，继续 →</button>`);
     document.getElementById("nextAfterLearn").addEventListener("click", () => {
       hideSheet(); cur.mistakesThisQ = false; cur.qi++; showQuiz();
@@ -3650,6 +3753,7 @@ function finishLevel() {
   // 星星逐颗「叮」：180ms 间隔对齐 hose-stars 逐颗醒来（4.3 帧/颗 ≈179ms），视听同拍
   for (let i = 0; i < stars; i++) setTimeout(() => playSfx("star", [() => beep(1320 + i * 240, .12, "sine", .05)]), 100 + i * 180);
   const nxt = nextOf(cur.key);
+  const dueN = LM.dueN(bookState(), LM.today());
   const st = document.getElementById("stage");
   st.innerHTML = `<div class="result">
     <div class="emoji">${stars === 3 ? "🎉" : stars === 2 ? "😄" : "💪"}</div>
@@ -3657,7 +3761,7 @@ function finishLevel() {
     <h2>${stars === 3 ? "全部一次答对，太棒了！" : stars === 2 ? "完成！有小题目多想了一次" : "过关！（再玩一次可以拿更多星星）"}</h2>
     <div class="msg">${stars < 3 ? "提示：一次答对不靠提示才能拿满 3 星哦" : "下一关已解锁"}</div>
     <div class="rowbtns">
-      ${bookState().weak.length ? `<button class="bigbtn" id="goReview" style="background:linear-gradient(135deg,#e8734a,#d97706)">🎯 复习 1 道错题（${bookState().weak.length}）</button>` : ""}
+      ${dueN ? `<button class="bigbtn" id="goReview" style="background:linear-gradient(135deg,#e8734a,#d97706)">🎯 复习今天的 ${Math.min(dueN, 8)} 道错题</button>` : ""}
       ${nxt && starOf(cur.key) >= 1 ? `<button class="bigbtn" id="goNext">下一关 →</button>` : ""}
       <button class="bigbtn ghost" id="goMap">回地图 🏔️</button>
     </div>
@@ -3666,57 +3770,77 @@ function finishLevel() {
   requestAnimationFrame(() => { const hs = st.querySelector("hose-stars"); if (hs && hs.ready) hs.set(stars); });
   st.scrollTop = 0; document.getElementById("level").scrollTop = 0; /* 整页滚动：标题随页走，切关重置 #level */
   document.getElementById("goMap").addEventListener("click", goHome);
-  if (bookState().weak.length) document.getElementById("goReview").addEventListener("click", startReview);
+  if (dueN) document.getElementById("goReview").addEventListener("click", startReview);
   if (nxt && starOf(cur.key) >= 1) document.getElementById("goNext").addEventListener("click", () => openLevel(nxt));
 }
 
-/* ---------- 复习时刻：错题间隔重测 ---------- */
-// 静态题按题面精确重现原题；生成题出不了原题面就换同关新数字（变式重测）
+/* ---------- 复习时刻：错题按到期日回来赴约 ---------- */
+// 一次带完今天到期的错题（≤8 道，最早到期优先）；静态题按题面精确重现原题，生成题出不了原题面就换同关变式
 function startReview() {
-  const ws = bookState().weak;
-  if (!ws.length) return goHome();
-  const w = ws[Math.floor(Math.random() * ws.length)]; // 数组重复即权重：错得越多越容易被抽到
-  const L = LEVELS[w.k];
-  if (!L) { bookState().weak = ws.filter(x => x !== w); save(); return goHome(); }
-  const pool = buildQuiz(L);
-  let q = pool.find(x => x.q === w.q);
-  if (!q) q = pool[Math.floor(Math.random() * pool.length)];
-  cur = { key: w.k, phase: "quiz", qi: 0, correctCount: 0, mistakes: 0, mistakesThisQ: false,
-          quiz: [q], isReview: true };
+  const d = LM.today();
+  const bs = bookState();
+  const alive = bs.weak.filter(w => LEVELS[w.k]); // 关卡数据演进后的残留条目顺手清掉
+  if (alive.length !== bs.weak.length) { bs.weak = alive; save(); }
+  const due = bs.weak.filter(w => w.due <= d).sort((a, b) => a.due - b.due).slice(0, 8);
+  if (!due.length) { // 一道都没到期：错题们在间隔休息，温柔说明不打扰
+    const next = bs.weak.slice().sort((a, b) => a.due - b.due)[0];
+    const gap = next ? next.due - d : 0;
+    showSheet(`<span class="mface-sm">${MENTOR.icon}</span>错题都在睡觉`, `
+      <p>错题本里的 <b>${bs.weak.length}</b> 道题吃饱了正在休息。</p>
+      <p style="color:var(--sub)">最早的一道${gap <= 1 ? "明天" : ` ${gap} 天后`}醒来——${MENTOR.name}会带它再来找你，今天先去闯新关吧！</p>
+      <button class="bigbtn" id="sleepOk">好，去冒险 →</button>`);
+    document.getElementById("sleepOk").addEventListener("click", hideSheet);
+    return;
+  }
+  const quiz = due.map(w => {
+    const pool = buildQuiz(LEVELS[w.k]);
+    const q = pool.find(x => x.q === w.q) || pool[Math.floor(Math.random() * pool.length)];
+    q.__wk = w; // 结算回指：这道题对应错题本哪一条
+    return q;
+  });
+  cur = { key: due[0].k, phase: "quiz", qi: 0, correctCount: 0, mistakes: 0, mistakesThisQ: false,
+          quiz, isReview: true, qres: [] };
   document.getElementById("home").style.display = "none";
   document.getElementById("level").style.display = "flex";
   document.getElementById("lvTitle").textContent = "复习时刻";
-  document.getElementById("lvSub").textContent = "把之前摔倒的地方，再走一遍";
+  document.getElementById("lvSub").textContent = `把之前摔倒的地方，再走一遍——今天 ${due.length} 道`;
   showQuiz();
 }
 function finishReview() {
-  // 连对 2 次才划掉（借鉴 drill-math）：一次赢可能是蒙的，连赢两次才是真会
-  const won = cur.correctCount >= 1;
+  // 逐题结算：首试答对=赢（赢一场隔 3 天再来赴约）；隔天赢满 2 场毕业划掉；输=归零明天再来
+  const d = LM.today();
   const bs = bookState();
-  let knocked = false;
-  if (won) {
-    const w = bs.weak.find(x => x.k === cur.key);
-    if (w) {
-      w.w = (w.w || 0) + 1;
-      if (w.w >= 2) { bs.weak = bs.weak.filter(x => x.k !== cur.key); knocked = true; }
-    }
-  } else {
-    bs.weak.forEach(x => { if (x.k === cur.key) x.w = 0; }); // 输了连击清零
-  }
+  let gradN = 0, winN = 0, lossN = 0;
+  const gradSet = [];
+  (cur.qres || []).forEach((ok, i) => {
+    const w = cur.quiz[i] && cur.quiz[i].__wk;
+    if (!w) return;
+    if (!ok) { LM.fail(w, d); lossN++; return; }
+    const st = LM.settle(w, d);
+    if (st === "grad") { gradSet.push(w); gradN++; }
+    else if (st === "win") winN++;
+    else lossN++; // 未到期偷跑不记（会话只供到期题，这里是午夜跨天的兜底）
+  });
+  if (gradSet.length) bs.weak = bs.weak.filter(x => !gradSet.includes(x));
   save();
-  if (knocked) { // 打倒错题：专属「击倒+闪亮」采样（piñata 破裂频谱画像挑选）
+  if (gradN) { // 打倒错题毕业：专属「击倒+闪亮」采样（piñata 破裂频谱画像挑选）
     playSfx("knock", [() => { beep(196, .1, "square", .05); setTimeout(() => beep(1312, .22, "sine", .05), 90); }]);
     fireworks();
   }
+  const total = gradN + winN + lossN;
+  const head = gradN ? (gradN === 1 ? "一道错题毕业了！" : `${gradN} 道错题毕业了！`)
+    : total && lossN === total ? "今天没赢也没关系" : "复习完成！";
+  const msg = [
+    gradN ? `隔天再赢一次才算真的会——${gradN === 1 ? "它" : "它们"}从错题本里划掉了 🛡️` : "",
+    winN ? `赢下的 ${winN} 道先去休息，过几天再来见你` : "",
+    lossN ? `没赢的 ${lossN} 道明天再来——${MENTOR.name}陪你慢慢来` : "",
+    !total ? "题目们去休息了，明天再来" : "",
+  ].filter(Boolean).join("<br>");
   const st = document.getElementById("stage");
   st.innerHTML = `<div class="result">
-    <div class="emoji">${knocked ? "🛡️" : won ? "⚔️" : "🌱"}</div>
-    <h2>${knocked ? "连赢两次，打倒它了！这道题从错题本里划掉"
-      : won ? "赢了一次！再赢一次它才出局——下次复习再来找它"
-      : "它还有点顽固——先放它一马，下次它还会来找你"}</h2>
-    <div class="msg">${knocked ? "错题本又轻了一点，继续冒险吧"
-      : won ? "隔一段时间再赢一次，才算真的会"
-      : "记住它出没的位置，别在同一个地方摔两次"}</div>
+    <div class="emoji">${gradN ? "🛡️" : total && lossN === total ? "🌱" : "⚔️"}</div>
+    <h2>${head}</h2>
+    <div class="msg">${msg}</div>
     <div class="rowbtns"><button class="bigbtn" id="rvHome">回地图 🏔️</button></div>
   </div>`;
   st.scrollTop = 0; document.getElementById("level").scrollTop = 0; /* 整页滚动：标题随页走，切关重置 #level */
@@ -3876,6 +4000,69 @@ document.getElementById("resetBtn").addEventListener("click", () => {
     state.books[curBook] = { stars: {}, weak: [], skipped: {} }; save(); renderTabs(); renderTrailsBox();
   }
 });
+// 试玩模式（mock）：独立 *_mock 档 + 时间快进 + 造错题——验证复习流程用。开关存 sessionStorage，
+// 关页面自动退回真实档；首开写开关后刷新（load 时即挂 *_mock 空白档，横幅常驻提醒）
+function mockBanner() { // 顶部常驻横幅：试玩中一目了然
+  const old = document.getElementById("mockBar");
+  if (old) old.remove();
+  if (!mockMode) return;
+  const bar = document.createElement("div");
+  bar.id = "mockBar";
+  bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:999;background:#7c5cff;color:#fff;font-size:12px;padding:5px 12px;text-align:center";
+  bar.textContent = "🧪 试玩模式——独立数据档，关掉页面自动退回真实进度";
+  document.body.appendChild(bar);
+}
+function mockSheet(msg) { // 试玩面板：每步操作后回面板，连续调节不打断
+  const d = LM.today();
+  const weakN = Object.values(state.books).reduce((a, b) => a + (b.weak || []).length, 0);
+  const dueN = Object.values(state.books).reduce((a, b) => a + LM.dueN(b, d), 0);
+  showSheet(`🧪 试玩模式`, `
+    <p style="color:var(--sub)">数据档 <b>${lsKey()}</b>，与真实进度完全隔离；关掉页面自动退回。</p>
+    ${msg ? `<p><b>${msg}</b> ✓</p>` : ""}
+    <p style="color:var(--sub)">错题本共 ${weakN} 道，今天到期 ${dueN} 道。</p>
+    <button class="bigbtn" id="mkFF1">⏩ 时间快进 1 天（错题到期）</button>
+    <button class="bigbtn" id="mkFF3">⏩⏩ 快进 3 天（赢过一场的也到期）</button>
+    <button class="bigbtn" id="mkSeed">✏️ 塞 3 道错题（${BOOKS[curBook].name}）</button>
+    <button class="bigbtn" id="mkReset">🗑 清空试玩档</button>
+    <button class="bigbtn" id="mkExit" style="background:#7c5cff">✅ 退回真实进度</button>
+    <button class="bigbtn ghost" id="mkClose">关闭面板，继续试玩</button>`);
+  document.getElementById("mkFF1").addEventListener("click", () => mockFF(1));
+  document.getElementById("mkFF3").addEventListener("click", () => mockFF(3));
+  document.getElementById("mkSeed").addEventListener("click", mockSeed);
+  document.getElementById("mkReset").addEventListener("click", mockReset);
+  document.getElementById("mkExit").addEventListener("click", mockExit);
+  document.getElementById("mkClose").addEventListener("click", hideSheet);
+}
+function mockFF(days) { // 时间快进：全部错题 due 往回拨 N 天（造的错题 due=明天，快进 1 天即到期）
+  for (const b of Object.keys(state.books)) (state.books[b].weak || []).forEach(w => { if (w && typeof w.due === "number") w.due -= days; });
+  save(); renderTabs(); renderTrailsBox(); mockSheet(`时间快进 ${days} 天`); // 尾语句压行：行尾不得是 renderTrailsBox（组装层 tail 切位锚点）
+}
+function mockSeed() { // 造错题：当前册随机 3 个普通关各取 1 题（真实题面，复习重放所见即所得）
+  const keys = Object.keys(LEVELS).filter(k => k.startsWith(curBook + ".") && !LEVELS[k].boss);
+  for (let i = 0; i < 3 && keys.length; i++) {
+    const k = keys.splice(Math.floor(Math.random() * keys.length), 1)[0];
+    const q = buildQuiz(LEVELS[k])[0];
+    if (q && q.q) weakAdd(bookState(), k, q.q, LM.today());
+  }
+  save(); renderTabs(); renderTrailsBox(); mockSheet(`已往 ${BOOKS[curBook].name} 塞错题`);
+}
+function mockReset() { // 清空试玩档：恢复全新档（真实进度本来就没动）
+  for (const b of Object.keys(BOOKS)) state.books[b] = { stars: {}, weak: [], skipped: {} };
+  save(); renderTabs(); renderTrailsBox(); mockSheet("试玩档已清空");
+}
+function mockExit() { // 退回真实档：清开关刷新（load 即挂回真实进度，横幅消失）
+  try { sessionStorage.removeItem("mock_on"); } catch (e) {}
+  location.reload();
+}
+document.getElementById("mockBtn").addEventListener("click", () => {
+  if (!mockMode) {
+    try { sessionStorage.setItem("mock_on", "1"); } catch (e) {}
+    location.reload();
+    return;
+  }
+  mockSheet("");
+});
+mockBanner();
 // 家长面板浮窗：icon 开、✕/点遮罩关（内容 parentStatus 由 renderTrailsBox 每次刷新，开窗即最新）
 const parentMask = document.getElementById("parentMask");
 document.getElementById("parentBtn").addEventListener("click", () => parentMask.classList.add("open"));
@@ -4188,6 +4375,8 @@ const api = window.RubberHose = {
 window.RubberHose.addArt(ART); component(window.RubberHose);
 })();
 
+/* 测试钩子：lm_assert 用 new Function 取学习者模型纯函数（浏览器里 module 未定义，自动跳过） */
+if (typeof module !== "undefined" && module) module.exports = { LM, weakAdd, bossBag, bookState, mergeBooks, load, save, getState: () => state, LEVELS, BOOKS };
 renderTabs(); renderTrailsBox();
 /* ============================================================
    科学大冒险 · 教学卡交互组件层（kx_components）
