@@ -6,7 +6,14 @@
 
 在线玩：[onemac.fun/study/school-adventure/](https://onemac.fun/study/school-adventure/) ｜ 档案页：[onemac.fun/works/school-adventure/](https://onemac.fun/works/school-adventure/) ｜ 作者：[Jerry 的一人公司](https://jerrybob.com)
 
+![数学大冒险 · 二年级乘法闯关答题](docs/screenshots/play.jpg)
+
+<details>
+<summary>查看学科选择页</summary>
+
 ![学习大冒险首页，星星牧场和学科入口](docs/screenshots/home.jpg)
+
+</details>
 
 School Adventure is a free browser quiz-adventure game for ages 6–12: 81 math levels, 119 Chinese (literacy) levels and 108 English levels, each pairing a "learn" card with a "quiz" round. Wrong answers never reveal the answer — the game drops a hint and lets the child try again; only after a second miss does the explanation appear, and the question enters a spaced-repetition notebook and comes back on a schedule (next day, then 3 days later), leaving only after wins on two different days. Questions are generated on the fly, so they cannot be memorized. No signup, progress saved locally.
 
