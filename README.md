@@ -2,11 +2,11 @@
 
 > 数学语文英语三科闯关：答错不公布答案，先提示孩子再想一次
 
-![学习大冒险 · 五学科闯关地图：先学一学再考一考，答对拿星星开新路](https://onemac.fun/covers/school-adventure.jpg?v=20261213)
-
 给 6-12 岁小学生的三学科闯关游戏：**数学 81 关、语文 119 关、英语 108 关**，每关先「学一学」再「考一考」，答对拿星星、集星开新路。答错时游戏不公布答案——先给一条提示让孩子再想一次，两次都错才讲解并入错题本；错题按到期日回来赴约（明天→隔 3 天），隔天连赢两次才毕业划掉。题目由生成器现场出，背不住答案；跳级挑战答错即止，会就是会。
 
 在线玩：[onemac.fun/study/school-adventure/](https://onemac.fun/study/school-adventure/) ｜ 档案页：[onemac.fun/works/school-adventure/](https://onemac.fun/works/school-adventure/) ｜ 作者：[Jerry 的一人公司](https://jerrybob.com)
+
+![学习大冒险首页，星星牧场和学科入口](docs/screenshots/home.jpg)
 
 School Adventure is a free browser quiz-adventure game for ages 6–12: 81 math levels, 119 Chinese (literacy) levels and 108 English levels, each pairing a "learn" card with a "quiz" round. Wrong answers never reveal the answer — the game drops a hint and lets the child try again; only after a second miss does the explanation appear, and the question enters a spaced-repetition notebook and comes back on a schedule (next day, then 3 days later), leaving only after wins on two different days. Questions are generated on the fly, so they cannot be memorized. No signup, progress saved locally.
 
